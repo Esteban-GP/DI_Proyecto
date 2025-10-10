@@ -56,7 +56,7 @@
        </attribute>
        <layout class="QGridLayout" name="gridLayout">
         <item row="4" column="2">
-         <widget class="QRadioButton" name="rbtFacpapel">
+         <widget class="QRadioButton" name="rbtFacpaper">
           <property name="minimumSize">
            <size>
             <width>90</width>
@@ -322,7 +322,7 @@
          </widget>
         </item>
         <item row="4" column="1">
-         <widget class="QRadioButton" name="rbtFacemail">
+         <widget class="QRadioButton" name="rbtFacmail">
           <property name="minimumSize">
            <size>
             <width>90</width>
@@ -350,6 +350,15 @@
             <width>16777215</width>
             <height>520</height>
            </size>
+          </property>
+          <property name="verticalScrollBarPolicy">
+           <enum>Qt::ScrollBarAlwaysOn</enum>
+          </property>
+          <property name="alternatingRowColors">
+           <bool>true</bool>
+          </property>
+          <property name="selectionBehavior">
+           <enum>QAbstractItemView::SelectRows</enum>
           </property>
           <column>
            <property name="text">
@@ -472,7 +481,7 @@
           </property>
           <property name="icon">
            <iconset>
-            <normaloff>../../../.designer/img/calendario.png</normaloff>../../../.designer/img/calendario.png</iconset>
+            <normaloff>../../../../.designer/img/calendario.png</normaloff>../../../../.designer/img/calendario.png</iconset>
           </property>
          </widget>
         </item>
@@ -553,8 +562,9 @@
    </widget>
    <widget class="QMenu" name="menuAbout">
     <property name="title">
-     <string>About</string>
+     <string>Help</string>
     </property>
+    <addaction name="action_about"/>
    </widget>
    <addaction name="menuFile"/>
    <addaction name="menuTools"/>
@@ -572,6 +582,11 @@
     <string>Customer Report</string>
    </property>
   </action>
+  <action name="action_about">
+   <property name="text">
+    <string>About</string>
+   </property>
+  </action>
  </widget>
  <tabstops>
   <tabstop>panPrincipal</tabstop>
@@ -585,8 +600,8 @@
   <tabstop>cmbMunicli</tabstop>
   <tabstop>txtAltacli</tabstop>
   <tabstop>btnFechaltacli</tabstop>
-  <tabstop>rbtFacemail</tabstop>
-  <tabstop>rbtFacpapel</tabstop>
+  <tabstop>rbtFacmail</tabstop>
+  <tabstop>rbtFacpaper</tabstop>
   <tabstop>chkHistoricocli</tabstop>
   <tabstop>btnSavecli</tabstop>
   <tabstop>btnModifcli</tabstop>

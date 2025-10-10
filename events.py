@@ -1,6 +1,7 @@
 import sys
 import time
 
+import conexion
 import globals
 
 from PyQt6 import  QtCore, QtGui, QtWidgets
@@ -38,3 +39,33 @@ class Events:
 
         except Exception as e:
             print("error en cargar Data", e)
+
+    def loadProv(self):
+        try:
+            globals.ui.cmbProvcli.clear()
+            list = conexion.Conexion().listProv()
+            globals.ui.cmbProvcli.addItems(list)
+        except Exception as e:
+            print("Error en cargar Provincias", e)
+
+    def loadMunicli(self):
+        try:
+            province = globals.ui.cmbProvcli.currentText()
+            list = conexion.Conexion.listMuniProv(province)
+            globals.ui.cmbMunicli.clear()
+            globals.ui.cmbMunicli.addItems(list)
+
+        except Exception as e:
+            print("Error en cargar Municipios", e)
+
+    def messageAbout(self):
+        try:
+            globals.about.show()
+        except Exception as e:
+            print("Error en about", e)
+
+    def closeAbout(self):
+        try:
+            globals.about.hide()
+        except Exception as e:
+            print("Error en about", e)
