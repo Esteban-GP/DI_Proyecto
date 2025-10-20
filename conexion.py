@@ -1,6 +1,9 @@
 import os
 from PyQt6  import QtSql, QtWidgets
 
+import globals
+
+
 class Conexion:
     def db_conexion(self = None):
         ruta_db = './data/bbdd.sqlite'
@@ -56,15 +59,23 @@ class Conexion:
             print("Error lista municipios", e)
 
 
-    def listCustomers(self=None):
+    def listCustomers(varcli):
         list = []
-        query = QtSql.QSqlQuery()
-        query.prepare("SELECT * FROM customers WHERE historical = :true order by surname")
-        query.bindValue(":true", str(True))
-        if query.exec():
-            while query.next():
-                row = [query.value(i) for i in range(query.record().count())]
-                list.append(row)
+        if varcli:
+            query = QtSql.QSqlQuery()
+            query.prepare("SELECT * FROM customers WHERE historical = :true order by surname")
+            query.bindValue(":true", str(True))
+            if query.exec():
+                while query.next():
+                    row = [query.value(i) for i in range(query.record().count())]
+                    list.append(row)
+        else:
+            query = QtSql.QSqlQuery()
+            query.prepare("SELECT * FROM customers ORDER BY surname")
+            if query.exec():
+                while query.next():
+                    row = [query.value(i) for i in range(query.record().count())]
+                    list.append(row)
         return list
 
     def dataOneCustomer(dato):
@@ -81,3 +92,65 @@ class Conexion:
             return list
         except Exception as e:
             print("Error data", e)
+
+    def deleteCli(dni):
+        try:
+            query = QtSql.QSqlQuery()
+            query.prepare("UPDATE customers SET historical = :value WHERE dni = :dni")
+            query.bindValue(":dni", dni)
+            query.bindValue(":value", str(False))
+            if query.exec():
+                return True
+            else:
+                return False
+        except Exception as e:
+            print("Error data", e)
+
+    @staticmethod
+    def addCli(newCli):
+        try:
+            query = QtSql.QSqlQuery()
+            query.prepare("INSERT INTO customers (dni_nie, adddata, surname, name, mail, mobile, address, province, city, invoicetype, historical) VALUES "
+                          " ( :dni_cli, :adddata, :surname, :surname, :name, :mail, :mobile, :address, :province, :city, :invoicetype, :historical)")
+            query.bindValue(":dni_cli", str(newCli[0]))
+            query.bindValue(":adddata", str(newCli[1]))
+            query.bindValue(":surname", str(newCli[2]))
+            query.bindValue(":name", str(newCli[3]))
+            query.bindValue(":mail", str(newCli[4]))
+            query.bindValue(":mobile", str(newCli[5]))
+            query.bindValue(":address", str(newCli[6]))
+            query.bindValue(":province", str(newCli[7]))
+            query.bindValue(":city", str(newCli[8]))
+            query.bindValue(":invoicetype", str(newCli[9]))
+            query.bindValue(":historical", str(True))
+            query.exec()
+
+            if query.exec():
+                return True
+            else:
+                return False
+        except Exception as e:
+            print("Error addCli", e)
+
+    def modifCli(dni, modifCli):
+        try:
+            query = QtSql.QSqlQuery()
+            query.prepare("UPDATE customers SET addData= :adddata, surname= :surname, name= :name, mail= :mail, mobile= :mobile, address= :address, province= :province, city= :city, invoicetype= :invoicetype WHERE dni = :dni")
+            query.bindValue(":dni", str(dni))
+            query.bindValue(":adddata", str(modifCli[0]))
+            query.bindValue(":surname", str(modifCli[1]))
+            query.bindValue(":name", str(modifCli[2]))
+            query.bindValue(":mail", str(modifCli[3]))
+            query.bindValue(":mobile", str(modifCli[4]))
+            query.bindValue(":address", str(modifCli[5]))
+            query.bindValue(":province", str(modifCli[6]))
+            query.bindValue(":city", str(modifCli[7]))
+            query.bindValue(":historical", str(globals.estado))
+            query.bindValue(":invoicetype", str(modifCli[8]))
+            print(query)
+            if query.exec():
+                return True
+            else:
+                return False
+        except Exception as error:
+            print("Error en conexion - modifCli", error)

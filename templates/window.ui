@@ -55,127 +55,43 @@
         <string>Customers</string>
        </attribute>
        <layout class="QGridLayout" name="gridLayout">
-        <item row="4" column="2">
-         <widget class="QRadioButton" name="rbtFacpaper">
-          <property name="minimumSize">
-           <size>
-            <width>90</width>
-            <height>20</height>
-           </size>
-          </property>
+        <item row="3" column="0">
+         <widget class="QLabel" name="lblDircli">
           <property name="text">
-           <string>paper billing</string>
+           <string>Address:</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
           </property>
          </widget>
         </item>
-        <item row="3" column="6" colspan="3" alignment="Qt::AlignRight">
-         <widget class="QComboBox" name="cmbProvcli">
-          <property name="minimumSize">
-           <size>
-            <width>220</width>
-            <height>25</height>
-           </size>
-          </property>
+        <item row="0" column="15">
+         <widget class="QPushButton" name="btnCleanCli">
           <property name="maximumSize">
            <size>
-            <width>180</width>
-            <height>25</height>
-           </size>
-          </property>
-         </widget>
-        </item>
-        <item row="1" column="0">
-         <widget class="QLabel" name="lblApelcli">
-          <property name="text">
-           <string>Surname:</string>
-          </property>
-         </widget>
-        </item>
-        <item row="0" column="0">
-         <widget class="QLabel" name="lblDnicli">
-          <property name="text">
-           <string>DNI/CIF:</string>
-          </property>
-         </widget>
-        </item>
-        <item row="0" column="8" alignment="Qt::AlignRight">
-         <widget class="QLabel" name="lblAltacli">
-          <property name="minimumSize">
-           <size>
-            <width>60</width>
-            <height>0</height>
-           </size>
-          </property>
-          <property name="maximumSize">
-           <size>
-            <width>60</width>
-            <height>16777215</height>
+            <width>32</width>
+            <height>32</height>
            </size>
           </property>
           <property name="text">
-           <string>Start Date:</string>
+           <string/>
+          </property>
+          <property name="icon">
+           <iconset>
+            <normaloff>../img/rotate-ccw.png</normaloff>../img/rotate-ccw.png</iconset>
+          </property>
+          <property name="iconSize">
+           <size>
+            <width>22</width>
+            <height>22</height>
+           </size>
+          </property>
+          <property name="flat">
+           <bool>true</bool>
           </property>
          </widget>
         </item>
-        <item row="1" column="8">
-         <widget class="QLineEdit" name="txtNomecli">
-          <property name="minimumSize">
-           <size>
-            <width>200</width>
-            <height>25</height>
-           </size>
-          </property>
-          <property name="maximumSize">
-           <size>
-            <width>200</width>
-            <height>25</height>
-           </size>
-          </property>
-         </widget>
-        </item>
-        <item row="2" column="6">
-         <widget class="QLabel" name="lblMobilcli">
-          <property name="text">
-           <string>Mobile: </string>
-          </property>
-         </widget>
-        </item>
-        <item row="5" column="3" colspan="2">
-         <widget class="QPushButton" name="btnSavecli">
-          <property name="minimumSize">
-           <size>
-            <width>100</width>
-            <height>25</height>
-           </size>
-          </property>
-          <property name="maximumSize">
-           <size>
-            <width>100</width>
-            <height>25</height>
-           </size>
-          </property>
-          <property name="text">
-           <string>Save</string>
-          </property>
-         </widget>
-        </item>
-        <item row="2" column="1" colspan="2">
-         <widget class="QLineEdit" name="txtEmailcli">
-          <property name="minimumSize">
-           <size>
-            <width>250</width>
-            <height>25</height>
-           </size>
-          </property>
-          <property name="maximumSize">
-           <size>
-            <width>250</width>
-            <height>25</height>
-           </size>
-          </property>
-         </widget>
-        </item>
-        <item row="4" column="14">
+        <item row="4" column="15">
          <widget class="QCheckBox" name="chkHistoricocli">
           <property name="minimumSize">
            <size>
@@ -188,42 +104,7 @@
           </property>
          </widget>
         </item>
-        <item row="5" column="5" colspan="2">
-         <widget class="QPushButton" name="btnModifcli">
-          <property name="minimumSize">
-           <size>
-            <width>100</width>
-            <height>25</height>
-           </size>
-          </property>
-          <property name="maximumSize">
-           <size>
-            <width>100</width>
-            <height>25</height>
-           </size>
-          </property>
-          <property name="text">
-           <string>Modify</string>
-          </property>
-         </widget>
-        </item>
-        <item row="0" column="1">
-         <widget class="QLineEdit" name="txtDnicli">
-          <property name="minimumSize">
-           <size>
-            <width>90</width>
-            <height>20</height>
-           </size>
-          </property>
-          <property name="maximumSize">
-           <size>
-            <width>90</width>
-            <height>20</height>
-           </size>
-          </property>
-         </widget>
-        </item>
-        <item row="3" column="1" colspan="2">
+        <item row="3" column="1" colspan="3">
          <widget class="QLineEdit" name="txtDircli">
           <property name="minimumSize">
            <size>
@@ -239,40 +120,14 @@
           </property>
          </widget>
         </item>
-        <item row="3" column="0">
-         <widget class="QLabel" name="lblDircli">
+        <item row="1" column="7">
+         <widget class="QLabel" name="lblNomecli">
           <property name="text">
-           <string>Address:</string>
-          </property>
-          <property name="alignment">
-           <set>Qt::AlignLeading|Qt::AlignLeft|Qt::AlignVCenter</set>
+           <string>Name:</string>
           </property>
          </widget>
         </item>
-        <item row="2" column="0">
-         <widget class="QLabel" name="lblMailcli">
-          <property name="text">
-           <string>Email: </string>
-          </property>
-         </widget>
-        </item>
-        <item row="3" column="4" colspan="2" alignment="Qt::AlignRight">
-         <widget class="QLabel" name="lblProvcli">
-          <property name="minimumSize">
-           <size>
-            <width>80</width>
-            <height>20</height>
-           </size>
-          </property>
-          <property name="text">
-           <string>Province:</string>
-          </property>
-          <property name="alignment">
-           <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
-          </property>
-         </widget>
-        </item>
-        <item row="5" column="7" colspan="2">
+        <item row="5" column="8" colspan="2">
          <widget class="QPushButton" name="btnDelcli">
           <property name="minimumSize">
            <size>
@@ -291,7 +146,37 @@
           </property>
          </widget>
         </item>
-        <item row="1" column="1" colspan="2">
+        <item row="4" column="0">
+         <widget class="QLabel" name="lblTipofaccli">
+          <property name="text">
+           <string>Invoice Type: </string>
+          </property>
+         </widget>
+        </item>
+        <item row="2" column="0">
+         <widget class="QLabel" name="lblMailcli">
+          <property name="text">
+           <string>Email: </string>
+          </property>
+         </widget>
+        </item>
+        <item row="3" column="5" colspan="2" alignment="Qt::AlignRight">
+         <widget class="QLabel" name="lblProvcli">
+          <property name="minimumSize">
+           <size>
+            <width>80</width>
+            <height>20</height>
+           </size>
+          </property>
+          <property name="text">
+           <string>Province:</string>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignRight|Qt::AlignTrailing|Qt::AlignVCenter</set>
+          </property>
+         </widget>
+        </item>
+        <item row="1" column="1" colspan="3">
          <widget class="QLineEdit" name="txtApelcli">
           <property name="minimumSize">
            <size>
@@ -304,20 +189,6 @@
             <width>250</width>
             <height>25</height>
            </size>
-          </property>
-         </widget>
-        </item>
-        <item row="1" column="6">
-         <widget class="QLabel" name="lblNomecli">
-          <property name="text">
-           <string>Name:</string>
-          </property>
-         </widget>
-        </item>
-        <item row="4" column="0">
-         <widget class="QLabel" name="lblTipofaccli">
-          <property name="text">
-           <string>Invoice Type: </string>
           </property>
          </widget>
         </item>
@@ -337,8 +208,72 @@
           </property>
          </widget>
         </item>
-        <item row="7" column="0" colspan="15">
-         <widget class="QTableWidget" name="tableCustomerlist">
+        <item row="2" column="9">
+         <widget class="QLineEdit" name="txtMobilcli">
+          <property name="minimumSize">
+           <size>
+            <width>150</width>
+            <height>25</height>
+           </size>
+          </property>
+          <property name="maximumSize">
+           <size>
+            <width>150</width>
+            <height>25</height>
+           </size>
+          </property>
+         </widget>
+        </item>
+        <item row="0" column="11">
+         <widget class="QPushButton" name="btnFechaltacli">
+          <property name="minimumSize">
+           <size>
+            <width>30</width>
+            <height>30</height>
+           </size>
+          </property>
+          <property name="maximumSize">
+           <size>
+            <width>30</width>
+            <height>30</height>
+           </size>
+          </property>
+          <property name="text">
+           <string/>
+          </property>
+          <property name="icon">
+           <iconset>
+            <normaloff>../img/calendar-days.png</normaloff>../img/calendar-days.png</iconset>
+          </property>
+          <property name="iconSize">
+           <size>
+            <width>22</width>
+            <height>22</height>
+           </size>
+          </property>
+          <property name="flat">
+           <bool>true</bool>
+          </property>
+         </widget>
+        </item>
+        <item row="3" column="11">
+         <widget class="QComboBox" name="cmbMunicli">
+          <property name="minimumSize">
+           <size>
+            <width>220</width>
+            <height>25</height>
+           </size>
+          </property>
+          <property name="maximumSize">
+           <size>
+            <width>25</width>
+            <height>16777215</height>
+           </size>
+          </property>
+         </widget>
+        </item>
+        <item row="7" column="0" colspan="16">
+         <widget class="QTableWidget" name="tblCustomerlist">
           <property name="minimumSize">
            <size>
             <width>900</width>
@@ -390,9 +325,14 @@
             <string>Invoice Type</string>
            </property>
           </column>
+          <column>
+           <property name="text">
+            <string>Estado</string>
+           </property>
+          </column>
          </widget>
         </item>
-        <item row="6" column="4" colspan="3">
+        <item row="6" column="5" colspan="3">
          <widget class="QLabel" name="lblListcli">
           <property name="sizePolicy">
            <sizepolicy hsizetype="Preferred" vsizetype="Preferred">
@@ -427,65 +367,23 @@
           </property>
          </widget>
         </item>
-        <item row="2" column="8">
-         <widget class="QLineEdit" name="txtMobilcli">
+        <item row="3" column="7" colspan="3" alignment="Qt::AlignRight">
+         <widget class="QComboBox" name="cmbProvcli">
           <property name="minimumSize">
            <size>
-            <width>150</width>
+            <width>220</width>
             <height>25</height>
            </size>
           </property>
           <property name="maximumSize">
            <size>
-            <width>150</width>
+            <width>180</width>
             <height>25</height>
            </size>
           </property>
          </widget>
         </item>
-        <item row="0" column="9">
-         <widget class="QLineEdit" name="txtAltacli">
-          <property name="minimumSize">
-           <size>
-            <width>90</width>
-            <height>25</height>
-           </size>
-          </property>
-          <property name="maximumSize">
-           <size>
-            <width>90</width>
-            <height>25</height>
-           </size>
-          </property>
-          <property name="alignment">
-           <set>Qt::AlignCenter</set>
-          </property>
-         </widget>
-        </item>
-        <item row="0" column="10">
-         <widget class="QPushButton" name="btnFechaltacli">
-          <property name="minimumSize">
-           <size>
-            <width>30</width>
-            <height>30</height>
-           </size>
-          </property>
-          <property name="maximumSize">
-           <size>
-            <width>30</width>
-            <height>30</height>
-           </size>
-          </property>
-          <property name="text">
-           <string/>
-          </property>
-          <property name="icon">
-           <iconset>
-            <normaloff>../../../../.designer/img/calendario.png</normaloff>../../../../.designer/img/calendario.png</iconset>
-          </property>
-         </widget>
-        </item>
-        <item row="3" column="9">
+        <item row="3" column="10">
          <widget class="QLabel" name="lblMunicli">
           <property name="minimumSize">
            <size>
@@ -507,19 +405,187 @@
           </property>
          </widget>
         </item>
-        <item row="3" column="10">
-         <widget class="QComboBox" name="cmbMunicli">
+        <item row="4" column="3">
+         <widget class="QRadioButton" name="rbtFacpaper">
           <property name="minimumSize">
            <size>
-            <width>220</width>
+            <width>90</width>
+            <height>20</height>
+           </size>
+          </property>
+          <property name="text">
+           <string>paper billing</string>
+          </property>
+         </widget>
+        </item>
+        <item row="1" column="0">
+         <widget class="QLabel" name="lblApelcli">
+          <property name="text">
+           <string>Surname:</string>
+          </property>
+         </widget>
+        </item>
+        <item row="0" column="10">
+         <widget class="QLineEdit" name="txtAltacli">
+          <property name="minimumSize">
+           <size>
+            <width>90</width>
             <height>25</height>
            </size>
           </property>
           <property name="maximumSize">
            <size>
-            <width>25</width>
+            <width>90</width>
+            <height>25</height>
+           </size>
+          </property>
+          <property name="alignment">
+           <set>Qt::AlignCenter</set>
+          </property>
+         </widget>
+        </item>
+        <item row="0" column="0">
+         <widget class="QLabel" name="lblDnicli">
+          <property name="text">
+           <string>DNI/CIF:</string>
+          </property>
+         </widget>
+        </item>
+        <item row="2" column="1" colspan="3">
+         <widget class="QLineEdit" name="txtEmailcli">
+          <property name="minimumSize">
+           <size>
+            <width>250</width>
+            <height>25</height>
+           </size>
+          </property>
+          <property name="maximumSize">
+           <size>
+            <width>250</width>
+            <height>25</height>
+           </size>
+          </property>
+         </widget>
+        </item>
+        <item row="5" column="4" colspan="2">
+         <widget class="QPushButton" name="btnSavecli">
+          <property name="minimumSize">
+           <size>
+            <width>100</width>
+            <height>25</height>
+           </size>
+          </property>
+          <property name="maximumSize">
+           <size>
+            <width>100</width>
+            <height>25</height>
+           </size>
+          </property>
+          <property name="text">
+           <string>Save</string>
+          </property>
+         </widget>
+        </item>
+        <item row="0" column="9" alignment="Qt::AlignRight">
+         <widget class="QLabel" name="lblAltacli">
+          <property name="minimumSize">
+           <size>
+            <width>60</width>
+            <height>0</height>
+           </size>
+          </property>
+          <property name="maximumSize">
+           <size>
+            <width>60</width>
             <height>16777215</height>
            </size>
+          </property>
+          <property name="text">
+           <string>Start Date:</string>
+          </property>
+         </widget>
+        </item>
+        <item row="0" column="1">
+         <widget class="QLineEdit" name="txtDnicli">
+          <property name="minimumSize">
+           <size>
+            <width>90</width>
+            <height>20</height>
+           </size>
+          </property>
+          <property name="maximumSize">
+           <size>
+            <width>90</width>
+            <height>20</height>
+           </size>
+          </property>
+         </widget>
+        </item>
+        <item row="2" column="7">
+         <widget class="QLabel" name="lblMobilcli">
+          <property name="text">
+           <string>Mobile: </string>
+          </property>
+         </widget>
+        </item>
+        <item row="5" column="6" colspan="2">
+         <widget class="QPushButton" name="btnModifcli">
+          <property name="minimumSize">
+           <size>
+            <width>100</width>
+            <height>25</height>
+           </size>
+          </property>
+          <property name="maximumSize">
+           <size>
+            <width>100</width>
+            <height>25</height>
+           </size>
+          </property>
+          <property name="text">
+           <string>Modify</string>
+          </property>
+         </widget>
+        </item>
+        <item row="1" column="9">
+         <widget class="QLineEdit" name="txtNomecli">
+          <property name="minimumSize">
+           <size>
+            <width>200</width>
+            <height>25</height>
+           </size>
+          </property>
+          <property name="maximumSize">
+           <size>
+            <width>200</width>
+            <height>25</height>
+           </size>
+          </property>
+         </widget>
+        </item>
+        <item row="0" column="2">
+         <widget class="QPushButton" name="btnSearchCli">
+          <property name="maximumSize">
+           <size>
+            <width>32</width>
+            <height>32</height>
+           </size>
+          </property>
+          <property name="text">
+           <string/>
+          </property>
+          <property name="icon">
+           <iconset>
+            <normaloff>../img/user-search.png</normaloff>../img/user-search.png</iconset>
+          </property>
+          <property name="iconSize">
+           <size>
+            <width>22</width>
+            <height>22</height>
+           </size>
+          </property>
+          <property name="flat">
+           <bool>true</bool>
           </property>
          </widget>
         </item>
@@ -606,7 +672,7 @@
   <tabstop>btnSavecli</tabstop>
   <tabstop>btnModifcli</tabstop>
   <tabstop>btnDelcli</tabstop>
-  <tabstop>tableCustomerlist</tabstop>
+  <tabstop>tblCustomerlist</tabstop>
  </tabstops>
  <resources/>
  <connections/>

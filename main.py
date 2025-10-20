@@ -1,12 +1,6 @@
-from asyncio import Event
-
-from PyQt6.QtWidgets import QTabWidget
-
-import customers
-import globals
 import events
 
-from conexion import Conexion
+
 from events import *
 from customers import *
 from window import *
@@ -23,15 +17,23 @@ class Main(QtWidgets.QMainWindow):
         globals.vencal = Calendar()
         globals.about = About()
 
+        Events.resizeTabCustomer(self)
+
         #Conexion
+        varcli = True
         Conexion.db_conexion(self)
-        Customers.loadTablecli(self)
+        Customers.loadTablecli(varcli)
+
 
 
         # Functions in menu bar
         globals.ui.actionExit.triggered.connect(Events.messageExit)
         globals.ui.action_about.triggered.connect(Events.messageAbout)
 
+        # Functions of Historical Checkbox
+        globals.ui.chkHistoricocli.stateChanged.connect(Customers.HistoricoCli)
+
+        #
         Events.loadProv(self)
         globals.ui.cmbProvcli.currentIndexChanged.connect(events.Events.loadMunicli)
 
@@ -46,10 +48,14 @@ class Main(QtWidgets.QMainWindow):
         # Functions of buttons
         globals.ui.btnFechaltacli.clicked.connect(Events.openCalendar)
         globals.ui.btnDelcli.clicked.connect(Customers.delCliente)
+        globals.ui.btnSavecli.clicked.connect(Customers.saveCli)
+        globals.ui.btnCleanCli.clicked.connect(Customers.resetCustomer)
+        globals.ui.btnModifcli.clicked.connect(Customers.modifCli)
+        globals.ui.btnSearchCli.clicked.connect(Customers.buscaCli)
 
 
         # Functions of tables
-        globals.ui.tableCustomerlist.clicked.connect(Customers.selectCustomer)
+        globals.ui.tblCustomerlist.clicked.connect(Customers.selectCustomer)
 
 if __name__ == "__main__":
     app = QtWidgets.QApplication(sys.argv)
