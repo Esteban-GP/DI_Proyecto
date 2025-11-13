@@ -103,7 +103,6 @@ class Customers:
             row = globals.ui.tblCustomerlist.selectedItems()
             data = [data.text() for data in row]
             record = Conexion.dataOneCustomer(str(data[2]))
-            print(record)
             boxes = [globals.ui.txtDnicli, globals.ui.txtAltacli, globals.ui.txtApelcli, globals.ui.txtNomecli,
                      globals.ui.txtEmailcli, globals.ui.txtMobilcli, globals.ui.txtDircli]
             for i in range(len(boxes)):
@@ -119,6 +118,10 @@ class Customers:
                 globals.estado = str("True")
             else:
                 globals.estado = str("False")
+
+            globals.ui.txtDnicli.setEnabled(False)
+            globals.ui.txtDnicli.setStyleSheet("background-color: rgb(255, 255, 197);")
+
 
         except Exception as error:
             print("error en selectCustomer ", error)
@@ -186,7 +189,6 @@ class Customers:
                 mbox.setIcon(QtWidgets.QMessageBox.Icon.Warning)
                 mbox.setText("Contact with the administrator")
                 mbox.setStandardButtons(QtWidgets.QMessageBox.StandardButton.Ok)
-            print(newCli)
         except Exception as error:
             print("error del save cliente ", error)
 
@@ -194,6 +196,7 @@ class Customers:
         try:
             globals.ui.txtDnicli.setText("")
             globals.ui.txtDnicli.setStyleSheet('background-color: none;')
+            globals.ui.txtDnicli.setEnabled(True)
             globals.ui.txtAltacli.setText("")
             globals.ui.txtNomecli.setText("")
             globals.ui.txtApelcli.setText("")
@@ -204,7 +207,10 @@ class Customers:
             globals.ui.txtDircli.setText("")
             Events.loadProv(self)
             globals.ui.cmbMunicli.clear()
-            globals.ui.rbtFacemail.setChecked(True)
+            globals.ui.rbtFacmail.setChecked(True)
+            globals.ui.lblWarning.setText("")
+            globals.ui.lblWarning.setStyleSheet("background-color: none")
+
 
         except Exception as error:
             print("error emptyCustomers ", error)
@@ -220,39 +226,41 @@ class Customers:
                 mbox.setStandardButtons(QtWidgets.QMessageBox.StandardButton.Yes | QtWidgets.QMessageBox.StandardButton.No)
                 if mbox.exec():
                     globals.estado = str("True")
-            dni = globals.ui.txtDnicli.text()
-            mbox = QtWidgets.QMessageBox()
-            mbox.setWindowTitle("Question")
-            mbox.setIcon(QtWidgets.QMessageBox.Icon.Question)
-            mbox.setText("Are you sure you want to modify this client?")
-            mbox.setStandardButtons(QtWidgets.QMessageBox.StandardButton.Yes | QtWidgets.QMessageBox.StandardButton.No)
-            if mbox.exec():
+
+            if globals.ui.textDnicli.text() != "":
                 dni = globals.ui.txtDnicli.text()
-                modifCli = [globals.ui.txtAltacli.text(), globals.ui.txtApelcli.text(), globals.ui.txtNomecli.text(),
-                          globals.ui.txtEmailcli.text(), globals.ui.txtMobilcli.text(), globals.ui.txtDircli.text(),
-                          globals.ui.cmbProvcli.currentText(), globals.ui.cmbMunicli.currentText()]
-                if globals.ui.rbtFacpaper.isChecked():
-                    fact = "paper"
-                elif globals.ui.rbtFacmail.isChecked():
-                    fact = "electronic"
-                modifCli.append(fact)
-                print(modifCli)
-                if Conexion.modifCli(dni, modifCli):
-                    mbox = QtWidgets.QMessageBox()
-                    mbox.setWindowTitle("Information")
-                    mbox.setIcon(QtWidgets.QMessageBox.Icon.Information)
-                    mbox.setText("The client has been modified")
-                    mbox.setStandardButtons(QtWidgets.QMessageBox.StandardButton.Ok)
-                    if mbox.exec():
-                        mbox.hide
-                else:
-                    mbox = QtWidgets.QMessageBox()
-                    mbox.setWindowTitle("Warning")
-                    mbox.setIcon(QtWidgets.QMessageBox.Icon.Warning)
-                    mbox.setText("Error modifying the client")
-                    mbox.setStandardButtons(QtWidgets.QMessageBox.StandardButton.Ok)
-                    if mbox.exec():
-                        mbox.hide
+                mbox = QtWidgets.QMessageBox()
+                mbox.setWindowTitle("Question")
+                mbox.setIcon(QtWidgets.QMessageBox.Icon.Question)
+                mbox.setText("Are you sure you want to modify this client?")
+                mbox.setStandardButtons(QtWidgets.QMessageBox.StandardButton.Yes | QtWidgets.QMessageBox.StandardButton.No)
+                if mbox.exec():
+                    dni = globals.ui.txtDnicli.text()
+                    modifCli = [globals.ui.txtAltacli.text(), globals.ui.txtApelcli.text(), globals.ui.txtNomecli.text(),
+                                globals.ui.txtEmailcli.text(), globals.ui.txtMobilcli.text(), globals.ui.txtDircli.text(),
+                                globals.ui.cmbProvcli.currentText(), globals.ui.cmbMunicli.currentText()]
+                    if globals.ui.rbtFacpaper.isChecked():
+                        fact = "paper"
+                    elif globals.ui.rbtFacmail.isChecked():
+                        fact = "electronic"
+                    modifCli.append(fact)
+                    print(modifCli)
+                    if Conexion.modifCli(dni, modifCli):
+                        mbox = QtWidgets.QMessageBox()
+                        mbox.setWindowTitle("Information")
+                        mbox.setIcon(QtWidgets.QMessageBox.Icon.Information)
+                        mbox.setText("The client has been modified")
+                        mbox.setStandardButtons(QtWidgets.QMessageBox.StandardButton.Ok)
+                        if mbox.exec():
+                            mbox.hide
+                    else:
+                        mbox = QtWidgets.QMessageBox()
+                        mbox.setWindowTitle("Warning")
+                        mbox.setIcon(QtWidgets.QMessageBox.Icon.Warning)
+                        mbox.setText("Error modifying the client.")
+                        mbox.setStandardButtons(QtWidgets.QMessageBox.StandardButton.Ok)
+                        if mbox.exec():
+                            mbox.hide
 
             Customers.loadTablecli(True)
         except Exception as error:
@@ -264,26 +272,29 @@ class Customers:
         try:
             record = []
             dni = globals.ui.txtDnicli.text()
-            if record == Conexion.dataOneCustomer(str(dni)):
-                if not record:
-                    mbox = QtWidgets.QMessageBox()
-                    mbox.setWindowTitle("Information")
-                    mbox.setIcon(QtWidgets.QMessageBox.Icon.Information)
-                    mbox.setText("Client does not exist")
-                    mbox.setStandardButtons(QtWidgets.QMessageBox.StandardButton.Ok)
-                    if mbox.exec():
-                        mbox.hide
+            record = Conexion.dataOneCustomer(dni)
+            if not record:
+                mbox = QtWidgets.QMessageBox()
+                mbox.setWindowTitle("Information")
+                mbox.setIcon(QtWidgets.QMessageBox.Icon.Information)
+                mbox.setText("Client does not exist")
+                mbox.setStandardButtons(QtWidgets.QMessageBox.StandardButton.Ok)
+                if mbox.exec():
+                    mbox.hide
+            else:
+                box = [globals.ui.txtDnicli, globals.ui.txtAltacli, globals.ui.txtApelcli, globals.ui.txtNomecli,
+                       globals.ui.txtEmailcli, globals.ui.txtMobilcli, globals.ui.txtDircli]
+                for i in range(len(box)):
+                    box[i].setText(str(record[i]))
+                globals.ui.cmbProvcli.setCurrentText(str(record[7]))
+                globals.ui.cmbMunicli.setCurrentText(str(record[8]))
+                if str(record[9]) == "paper":
+                    globals.ui.rbtFacpaper.setChecked(True)
                 else:
-                    box = [globals.ui.txtDnicli, globals.ui.txtAltacli, globals.ui.txtApelcli, globals.ui.txtNomecli,
-                             globals.ui.txtEmailcli, globals.ui.txtMobilcli, globals.ui.txtDircli]
-                    for i in range(len(box)):
-                        box[i].setText(str(record[i]))
-                    globals.ui.cmbProvcli.setCurrentText(str(record[7]))
-                    globals.ui.cmbMunicli.setCurrentText(str(record[8]))
-                    if str(record[9]) == "paper":
-                        globals.ui.rbtFacpaper.setChecked(True)
-                    else:
-                        globals.ui.rbtFacmail.setChecked(True)
+                    globals.ui.rbtFacmail.setChecked(True)
+                if str(record[10]) == "False":
+                    globals.ui.lblWarning.setText("Historical Client")
+                    globals.ui.lblWarning.setStyleSheet("background-color: rgb(255, 255, 200); color: red;")
 
         except Exception as error:
             print("error buscaCli ", error)

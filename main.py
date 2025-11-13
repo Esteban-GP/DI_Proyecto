@@ -1,25 +1,31 @@
-import events
-
-
-from events import *
 from customers import *
+import events
+from styles import load_stylesheet
 from window import *
-from venAux import Calendar, About
+from venAux import Calendar, About, FileDialogOpen
+from reports import Reports
 
+import styles
 import sys
 
 class Main(QtWidgets.QMainWindow):
     def __init__(self):
         super(Main, self).__init__()
+
         globals.ui = Ui_MainWindow()
         globals.ui.setupUi(self)
 
+
         globals.vencal = Calendar()
         globals.about = About()
+        globals.dlgopen = FileDialogOpen()
 
+        # Cargar estilos
         Events.resizeTabCustomer(self)
+        Events.loadStatusBar(self)
+        self.setStyleSheet(load_stylesheet())
 
-        #Conexion
+        # Conexion
         varcli = True
         Conexion.db_conexion(self)
         Customers.loadTablecli(varcli)
@@ -29,11 +35,15 @@ class Main(QtWidgets.QMainWindow):
         # Functions in menu bar
         globals.ui.actionExit.triggered.connect(Events.messageExit)
         globals.ui.action_about.triggered.connect(Events.messageAbout)
+        globals.ui.actionBackup.triggered.connect(Events.saveBackup)
+        globals.ui.actionRestoreBackup.triggered.connect(Events.restoreBackup)
+        globals.ui.actionCustomers.triggered.connect(Events.exportXlsCustomers)
+        globals.ui.actionCustomers_Reports.triggered.connect(Reports.runCustomerReports)
 
         # Functions of Historical Checkbox
         globals.ui.chkHistoricocli.stateChanged.connect(Customers.HistoricoCli)
 
-        #
+        # Load combobox
         Events.loadProv(self)
         globals.ui.cmbProvcli.currentIndexChanged.connect(events.Events.loadMunicli)
 
@@ -61,4 +71,5 @@ if __name__ == "__main__":
     app = QtWidgets.QApplication(sys.argv)
     window = Main()
     window.showMaximized()
+
     sys.exit(app.exec())

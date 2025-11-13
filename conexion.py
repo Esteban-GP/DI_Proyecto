@@ -53,7 +53,6 @@ class Conexion:
                 while query.next():
                     listaMunicipios.append(query.value(1))
 
-            print(query.lastError().text())
             return  listaMunicipios
         except Exception as e:
             print("Error lista municipios", e)
@@ -89,6 +88,16 @@ class Conexion:
                 while query.next():
                     for i in range(query.record().count()):
                         list.append(str(query.value(i)))
+
+            if len(list) == 0:
+                query = QtSql.QSqlQuery()
+                query.prepare("SELECT * FROM customers WHERE dni_nie = :data")
+                query.bindValue(":data", str(dato))
+                if query.exec():
+                    while query.next():
+                        for i in range(query.record().count()):
+                            list.append(str(query.value(i)))
+
             return list
         except Exception as e:
             print("Error data", e)
@@ -147,7 +156,6 @@ class Conexion:
             query.bindValue(":city", str(modifCli[7]))
             query.bindValue(":historical", str(globals.estado))
             query.bindValue(":invoicetype", str(modifCli[8]))
-            print(query)
             if query.exec():
                 return True
             else:
