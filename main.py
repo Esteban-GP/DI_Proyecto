@@ -1,5 +1,6 @@
 from customers import *
 import events
+from products import Products
 from styles import load_stylesheet
 from window import *
 from venAux import Calendar, About, FileDialogOpen
@@ -22,6 +23,7 @@ class Main(QtWidgets.QMainWindow):
 
         # Cargar estilos
         Events.resizeTabCustomer(self)
+        Events.resizeTabProds(self)
         Events.loadStatusBar(self)
         self.setStyleSheet(load_stylesheet())
 
@@ -29,6 +31,7 @@ class Main(QtWidgets.QMainWindow):
         varcli = True
         Conexion.db_conexion(self)
         Customers.loadTablecli(varcli)
+        Products.loadTableProd(self)
 
 
 
@@ -63,9 +66,15 @@ class Main(QtWidgets.QMainWindow):
         globals.ui.btnModifcli.clicked.connect(Customers.modifCli)
         globals.ui.btnSearchCli.clicked.connect(Customers.buscaCli)
 
+        globals.ui.btnSaveprod.clicked.connect(Products.saveProd)
+        globals.ui.btnModifprod.clicked.connect(Products.modifProd)
+        globals.ui.btnDelprod.clicked.connect(Products.delProd)
+
 
         # Functions of tables
         globals.ui.tblCustomerlist.clicked.connect(Customers.selectCustomer)
+
+        globals.ui.tblProdlist.clicked.connect(Products.selectProd)
 
 if __name__ == "__main__":
     app = QtWidgets.QApplication(sys.argv)

@@ -162,3 +162,79 @@ class Conexion:
                 return False
         except Exception as error:
             print("Error en conexion - modifCli", error)
+
+
+    #Methods for products
+    def listProds(self):
+        list = []
+        query = QtSql.QSqlQuery()
+        query.prepare("SELECT * FROM productos ORDER BY name")
+        if query.exec():
+            while query.next():
+                row = [query.value(i) for i in range(query.record().count())]
+                list.append(row)
+        return list
+
+    @staticmethod
+    def addProd(newProd):
+        try:
+            query = QtSql.QSqlQuery()
+            query.prepare(
+                "INSERT INTO productos (name, stock, family, unityprice) VALUES "
+                " ( :name, :stock, :family, :unityprice)")
+            query.bindValue(":name", str(newProd[0]))
+            query.bindValue(":stock", str(newProd[1]))
+            query.bindValue(":family", str(newProd[2]))
+            query.bindValue(":unityprice", str(newProd[3]))
+
+            if query.exec():
+                return True
+            else:
+                return False
+        except Exception as e:
+            print("Error addCli", e)
+
+    def dataOneProduct(code):
+        try:
+            list = []
+            query = QtSql.QSqlQuery()
+            query.prepare("SELECT * FROM productos WHERE idprod = :id")
+            query.bindValue(":id", str(code))
+            if query.exec():
+                while query.next():
+                    for i in range(query.record().count()):
+                        list.append(str(query.value(i)))
+
+            return list
+        except Exception as e:
+            print("Error en seleccionar producto", e)
+
+    def deleteProd(id):
+        try:
+            query = QtSql.QSqlQuery()
+            query.prepare("DELETE FROM productos WHERE idprod = :id")
+            query.bindValue(":id", id)
+            if query.exec():
+                return True
+            else:
+                return False
+        except Exception as e:
+            print("Error data", e)
+
+    def modifProd(id, modifProd):
+        try:
+            query = QtSql.QSqlQuery()
+            query.prepare(
+                "UPDATE productos SET name= :name, stock= :stock, family= :family, unityprice= :unityprice WHERE idprod = :id")
+            query.bindValue(":id", id)
+            query.bindValue(":name", str(modifProd[0]))
+            query.bindValue(":stock", str(modifProd[1]))
+            query.bindValue(":family", str(modifProd[2]))
+            query.bindValue(":unityprice", str(modifProd[3]))
+            print()
+            if query.exec():
+                return True
+            else:
+                return False
+        except Exception as error:
+            print("Error en conexion - modifProd", error)
