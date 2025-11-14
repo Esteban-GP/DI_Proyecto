@@ -25,7 +25,6 @@ class Products:
     def saveProd(self):
         try:
             newProd = [globals.ui.txtNameProd.text(), globals.ui.txtStock.text(), globals.ui.cmbFamily.currentText(), globals.ui.txtPrice.text()]
-            print(newProd)
             if Conexion.addProd(newProd) and len(newProd) > 0:
                 mbox = QtWidgets.QMessageBox()
                 mbox.setWindowTitle("Information")
@@ -110,7 +109,6 @@ class Products:
                 if mbox.exec():
                     id = globals.ui.lblCodeId.text()
                     modifProd = [globals.ui.txtNameProd.text(), globals.ui.txtStock.text(), globals.ui.cmbFamily.currentText(), globals.ui.txtPrice.text()]
-                    print(modifProd)
                     if Conexion.modifProd(id, modifProd):
                         mbox = QtWidgets.QMessageBox()
                         mbox.setWindowTitle("Information")

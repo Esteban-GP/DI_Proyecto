@@ -29,6 +29,14 @@ QPushButton#btnDelcli:hover {
     background-color: #FF3333;
 }
 
+QPushButton#btnDelprod {
+    background-color: #FF6666;
+}
+
+QPushButton#btnDelprod:hover {
+    background-color: #FF3333;
+}
+
 
 /*
 QPushButton#btnSavecli {

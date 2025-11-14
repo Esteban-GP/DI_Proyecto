@@ -168,7 +168,7 @@ class Conexion:
     def listProds(self):
         list = []
         query = QtSql.QSqlQuery()
-        query.prepare("SELECT * FROM productos ORDER BY name")
+        query.prepare("SELECT * FROM productos ORDER BY idprod")
         if query.exec():
             while query.next():
                 row = [query.value(i) for i in range(query.record().count())]
@@ -231,7 +231,6 @@ class Conexion:
             query.bindValue(":stock", str(modifProd[1]))
             query.bindValue(":family", str(modifProd[2]))
             query.bindValue(":unityprice", str(modifProd[3]))
-            print()
             if query.exec():
                 return True
             else:
