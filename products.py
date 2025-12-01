@@ -130,3 +130,14 @@ class Products:
             Products.resetProduct(self)
         except Exception as error:
             print("error en modifCli ", error)
+
+    def capitalizar(texto, widget):
+        try:
+            texto = texto.title()
+            widget.setText(texto)
+        except Exception as error:
+            print("error en capitalizar texto ", error)
+
+    def comaPunto(valor):
+        valor = str(valor.replace(",", "."))
+        globals.ui.txtPrice.setText(valor)

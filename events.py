@@ -11,7 +11,8 @@ import conexion
 import customers
 import globals
 
-from PyQt6 import  QtCore, QtGui, QtWidgets
+from PyQt6 import QtCore, QtGui, QtWidgets, QtSql
+
 
 class Events:
     @staticmethod
@@ -39,8 +40,7 @@ class Events:
     def loadData(qDate):
         try:
             data = ('{:02d}/{:02d}/{:4d}'.format(qDate.day(), qDate.month(), qDate.year()))
-            if globals.ui.panPrincipal.currentIndex() == 0:
-                globals.ui.txtAltacli.setText(data)
+            globals.ui.txtAltacli.setText(data)
             time.sleep(0.3)
             globals.vencal.hide()
 
@@ -109,6 +109,38 @@ class Events:
         except Exception as e:
             print("error en resize tabla clients: ", e)
 
+    def resizeTabFac(self):
+        try:
+            header = globals.ui.tblFaclist.horizontalHeader()
+            for i in range(header.count()):
+                if i == 6:
+                    header.setSelectionResizeMode(i, QtWidgets.QHeaderView.ResizeMode.ResizeToContents)
+                else:
+                    header.setSectionResizeMode(i, QtWidgets.QHeaderView.ResizeMode.Stretch)
+                header_items = globals.ui.tblFaclist.horizontalHeaderItem(i)
+                # negrita cabecera
+                font = header_items.font()
+                font.setBold(True)
+                header_items.setFont(font)
+        except Exception as e:
+            print("error en resize tabla clients: ", e)
+
+    def resizeTabFac(self):
+        try:
+            header = globals.ui.tblSales.horizontalHeader()
+            for i in range(header.count()):
+                if i == 6:
+                    header.setSelectionResizeMode(i, QtWidgets.QHeaderView.ResizeMode.ResizeToContents)
+                else:
+                    header.setSectionResizeMode(i, QtWidgets.QHeaderView.ResizeMode.Stretch)
+                header_items = globals.ui.tblSales.horizontalHeaderItem(i)
+                # negrita cabecera
+                font = header_items.font()
+                font.setBold(True)
+                header_items.setFont(font)
+        except Exception as e:
+            print("error en resize tabla clients: ", e)
+
 
     def saveBackup(self):
         try:
@@ -128,7 +160,6 @@ class Events:
                 mbox.setStandardButtons(QtWidgets.QMessageBox.StandardButton.Ok)
                 mbox.exec()
 
-            print("HOLA")
         except Exception as e:
             print("Error en save backup", e)
 

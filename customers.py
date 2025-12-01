@@ -227,7 +227,7 @@ class Customers:
                 if mbox.exec():
                     globals.estado = str("True")
 
-            if globals.ui.textDnicli.text() != "":
+            if globals.ui.txtDnicli.text() != "":
                 dni = globals.ui.txtDnicli.text()
                 mbox = QtWidgets.QMessageBox()
                 mbox.setWindowTitle("Question")

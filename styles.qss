@@ -13,11 +13,11 @@ QPushButton:hover {
 }
 
 
-QPushButton#btnSearchCli, QPushButton#btnCleanCli, QPushButton#btnFechaltacli {
+QPushButton#btnSearchCli, QPushButton#btnCleanCli, QPushButton#btnFechaltacli, QPushButton#btnResetfac {
     background-color: none;
 }
 
-QPushButton#btnSearchCli:hover, QPushButton#btnCleanCli:hover, QPushButton#btnFechaltacli:hover {
+QPushButton#btnSearchCli:hover, QPushButton#btnCleanCli:hover, QPushButton#btnFechaltacli:hover, QPushButton#btnResetfac:hover {
     font-size: 20px;
 }
 

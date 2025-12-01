@@ -5,6 +5,7 @@ from styles import load_stylesheet
 from window import *
 from venAux import Calendar, About, FileDialogOpen
 from reports import Reports
+from invoice import *
 
 import styles
 import sys
@@ -24,7 +25,9 @@ class Main(QtWidgets.QMainWindow):
         # Cargar estilos
         Events.resizeTabCustomer(self)
         Events.resizeTabProds(self)
+        Events.resizeTabFac(self)
         Events.loadStatusBar(self)
+        Invoice.activeSales()
         self.setStyleSheet(load_stylesheet())
 
         # Conexion
@@ -32,6 +35,7 @@ class Main(QtWidgets.QMainWindow):
         Conexion.db_conexion(self)
         Customers.loadTablecli(varcli)
         Products.loadTableProd(self)
+        Invoice.loadInvoices(self)
 
 
 
@@ -58,6 +62,9 @@ class Main(QtWidgets.QMainWindow):
         globals.ui.txtEmailcli.editingFinished.connect(lambda: Customers.checkEmail(globals.ui.txtEmailcli.text()))
         globals.ui.txtMobilcli.editingFinished.connect(lambda: Customers.checkMobil(globals.ui.txtMobilcli.text()))
 
+        globals.ui.txtPrice.editingFinished.connect(lambda: Products.comaPunto(globals.ui.txtPrice.text()))
+        globals.ui.txtNameProd.editingFinished.connect(lambda: Products.capitalizar(globals.ui.txtNameProd.text(), globals.ui.textNameProd))
+
         # Functions of buttons
         globals.ui.btnFechaltacli.clicked.connect(Events.openCalendar)
         globals.ui.btnDelcli.clicked.connect(Customers.delCliente)
@@ -66,15 +73,23 @@ class Main(QtWidgets.QMainWindow):
         globals.ui.btnModifcli.clicked.connect(Customers.modifCli)
         globals.ui.btnSearchCli.clicked.connect(Customers.buscaCli)
 
+        globals.ui.btnSavefac.clicked.connect(Invoice.saveInvoice)
+        globals.ui.btnResetfac.clicked.connect(Invoice.cleanFac)
+
         globals.ui.btnSaveprod.clicked.connect(Products.saveProd)
         globals.ui.btnModifprod.clicked.connect(Products.modifProd)
         globals.ui.btnDelprod.clicked.connect(Products.delProd)
+
+
 
 
         # Functions of tables
         globals.ui.tblCustomerlist.clicked.connect(Customers.selectCustomer)
 
         globals.ui.tblProdlist.clicked.connect(Products.selectProd)
+
+        globals.ui.tblFaclist.clicked.connect(Invoice.selectInvoice)
+
 
 if __name__ == "__main__":
     app = QtWidgets.QApplication(sys.argv)

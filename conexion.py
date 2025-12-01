@@ -1,4 +1,6 @@
 import os
+from datetime import date
+
 from PyQt6  import QtSql, QtWidgets
 
 import globals
@@ -117,11 +119,12 @@ class Conexion:
 
     @staticmethod
     def addCli(newCli):
+        print(newCli)
         try:
             query = QtSql.QSqlQuery()
             query.prepare("INSERT INTO customers (dni_nie, adddata, surname, name, mail, mobile, address, province, city, invoicetype, historical) VALUES "
-                          " ( :dni_cli, :adddata, :surname, :surname, :name, :mail, :mobile, :address, :province, :city, :invoicetype, :historical)")
-            query.bindValue(":dni_cli", str(newCli[0]))
+                          " ( :dni_nie, :adddata, :surname, :surname, :name, :mail, :mobile, :address, :province, :city, :invoicetype, :historical)")
+            query.bindValue(":dni_nie", str(newCli[0]))
             query.bindValue(":adddata", str(newCli[1]))
             query.bindValue(":surname", str(newCli[2]))
             query.bindValue(":name", str(newCli[3]))
@@ -237,3 +240,76 @@ class Conexion:
                 return False
         except Exception as error:
             print("Error en conexion - modifProd", error)
+
+    def buscaCli(dni):
+        try:
+            query = QtSql.QSqlQuery()
+            query.prepare("SELECT * FROM customers WHERE dni_nie = :dni")
+            query.bindValue(":dni", str(dni))
+            if query.exec():
+                if query.next():
+                    return True
+                else:
+                    return False
+        except Exception as e:
+            print("Error data", e)
+
+
+    def insertInvoice(dni):
+        try:
+            query = QtSql.QSqlQuery()
+            query.prepare("INSERT INTO invoices (dni_nie, date) VALUES ( :dni_nie, :date)")
+            query.bindValue(":dni_nie", str(dni))
+            query.bindValue(":date", str(date.today()))
+
+            if query.exec():
+                print(str(date.today()))
+                return True
+            else:
+                return False
+        except Exception as e:
+            print("Error insert invoice", e)
+
+
+    def allInvoices(self):
+        try:
+            records = []
+            query = QtSql.QSqlQuery()
+            query.prepare("SELECT * FROM invoices ORDER BY idFac DESC")
+            if query.exec():
+                while query.next():
+                    row = [str(query.value(i)) for i in range(query.record().count())]
+                    records.append(row)
+
+            return records
+
+        except Exception as error:
+            print("Error en conexion - allInvoices", error)
+
+    def selectProduct(item):
+        try:
+            query = QtSql.QSqlQuery()
+            query.prepare("SELECT name, price FROM productos WHERE idprod = :id")
+            query.bindValue(":id", str(item))
+            if query.exec():
+                while query.next():
+                    row = [str(query.value(i)) for i in range(query.record().count())]
+        except Exception as e:
+            print("Error selectProduct", e)
+
+
+    def saveSales(data):
+        try:
+            query = QtSql.QSqlQuery()
+            query.prepare("INSERT INTO sales (idFac, idProd, product, uniprice, amount, total) "
+                            " VALUES (:idFac, :idProd, :product, :uniprice, :amount, :total)")
+            query.bindValue(":idFac", int(data[0]))
+            query.bindValue(":idProd", int(data[1]))
+            query.bindValue(":product", str(data[2]))
+            query.bindValue(":uniprice", float(data[3]))
+            query.bindValue(":amount", int(data[4]))
+            query.bindValue(":total", float(data[5]))
+            if query.exec():
+                return True
+        except Exception as e:
+            print("Error en saveSales", e)
