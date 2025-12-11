@@ -87,68 +87,150 @@ class Invoice():
         except Exception as e:
             print("Error en guardar factura", e)
 
+
     def selectInvoice(self):
         try:
             row = globals.ui.tblFaclist.selectedItems()
-            dni = row[1].text()
-            globals.ui.lblNumfac.setText(row[0].text())
-            globals.ui.txtDnifac.setText(row[1].text())
-            globals.ui.lblFechafac.setText(row[2].text())
+            if not row or len(row) < 3:
+                # nothing selected or unexpected row layout
+                return
+
+            invoice_id = row[0].text() if row[0] is not None else ""
+            dni = row[1].text() if row[1] is not None else ""
+
+
+            globals.ui.lblNumfac.setText(invoice_id)
+            globals.ui.txtDnifac.setText(dni)
+            # protect against missing third item
+            globals.ui.lblFechafac.setText(row[2].text() if row[2] is not None else "")
             Invoice.buscaCli(dni)
+
+
+            # Try to get saved lines for this invoice.
+            # Expected format from Conexion.getInvoiceLines(invoice_id):
+            # list of tuples: (idSale, idFac, idProd, name, price, amount, total)
+            lines = []
+            try:
+                lines = Conexion.getSales(invoice_id)
+                print(lines)
+            except Exception:
+                lines = []
+
+            if lines:
+                globals.ui.tblSales.setRowCount(len(lines))
+                globals.linesales = []
+                for i, ln in enumerate(lines):
+                    idSale, idFac, pid, name, price, qty, total = ln
+                    globals.ui.tblSales.setItem(i, 0, QtWidgets.QTableWidgetItem(str(idSale)))
+                    globals.ui.tblSales.setItem(i, 1, QtWidgets.QTableWidgetItem(str(pid)))
+                    globals.ui.tblSales.setItem(i, 2, QtWidgets.QTableWidgetItem(str(name)))
+                    globals.ui.tblSales.setItem(i, 3, QtWidgets.QTableWidgetItem(f"{float(price):.2f}"))
+                    globals.ui.tblSales.setItem(i, 4, QtWidgets.QTableWidgetItem(f"{float(qty):.2f}"))
+                    globals.ui.tblSales.setItem(i, 5, QtWidgets.QTableWidgetItem(f"{float(total):.2f}"))
+
+                    # make each cell in the row non-editable except IDProd (2) and Amount (5)
+                    for c in range(6):
+                        it = globals.ui.tblSales.item(i, c)
+                        if it:
+                            if c in (1, 4):
+                                it.setFlags(QtCore.Qt.ItemFlag.ItemIsSelectable | QtCore.Qt.ItemFlag.ItemIsEnabled | QtCore.Qt.ItemFlag.ItemIsEditable)
+                            else:
+                                it.setFlags(QtCore.Qt.ItemFlag.ItemIsSelectable | QtCore.Qt.ItemFlag.ItemIsEnabled)
+
+                    # store internal representation: [idSale, idFac, pid, name, price, qty, total]
+                    globals.linesales.append([idSale, pid, name, float(price), float(qty), float(total)])
+
+                globals.ui.tblSales.setEditTriggers(QtWidgets.QAbstractItemView.EditTrigger.NoEditTriggers)
+
+                # Recalculate subtotal for this invoice
+                globals.subtotal = sum(line[6] for line in globals.linesales)
+                iva = 0.21
+                globals.ui.lblSubtotal.setText(f"{globals.subtotal:.2f} €")
+                globals.ui.lblIva.setText(f"{globals.subtotal * iva:.2f} €")
+                total = round(globals.subtotal + (globals.subtotal * iva), 2)
+                globals.ui.lblTotal.setText(f"{total:.2f} €")
+
+            else:
+                # New / empty invoice: allow editing, clear table and subtotal
+                globals.ui.tblSales.setRowCount(1)
+                # Ensure 7 columns exist and fill with empty items
+                for c in range(6):
+                    globals.ui.tblSales.setItem(0, c, QtWidgets.QTableWidgetItem(""))
+
+                # Keep idSale and idFac empty for new invoice; product id editable (col 2)
+                globals.ui.tblSales.item(0, 0).setText("")
+
+                # Set item flags: only columns 2 (IDProd) and 5 (Amount) editable
+                for c in range(6):
+                    it = globals.ui.tblSales.item(0, c)
+                    if it:
+                        if c in (1, 4):
+                            it.setFlags(QtCore.Qt.ItemFlag.ItemIsSelectable | QtCore.Qt.ItemFlag.ItemIsEnabled | QtCore.Qt.ItemFlag.ItemIsEditable)
+                        else:
+                            it.setFlags(QtCore.Qt.ItemFlag.ItemIsSelectable | QtCore.Qt.ItemFlag.ItemIsEnabled)
+
+                globals.ui.tblSales.setEditTriggers(QtWidgets.QAbstractItemView.EditTrigger.AllEditTriggers)
+                globals.linesales = []
+                globals.subtotal = 0.0
+                globals.ui.lblSubtotal.setText(f"0.00 €")
+                globals.ui.lblIva.setText(f"0.00 €")
+                globals.ui.lblTotal.setText(f"0.00 €")
+
         except Exception as e:
             print("error en selectInvoice ", e)
-
+            import traceback
+            traceback.print_exc()
 
     @staticmethod
     def activeSales(self=None, row=None):
         try:
-            # Si no se pasa fila, añadimos la primera fila
+            # If no row provided, add first editable row
             if row is None:
                 row = 0
                 globals.ui.tblSales.setRowCount(1)
             else:
-                # Si es fila nueva, aumentamos el rowCount
                 if row >= globals.ui.tblSales.rowCount():
                     globals.ui.tblSales.setRowCount(row + 1)
+
             globals.ui.tblSales.setStyleSheet("""
-                                               /* Fila seleccionada */
-                                               QTableWidget::item:selected {
-                                                   background-color: rgb(255, 255, 202);  /* Color pálido amarillo */
-                                                   color: black;                          /* Color del texto al seleccionar */
-                                               }
-                                               """)
+                                                /* Fila seleccionada */
+                                                QTableWidget::item:selected {
+                                                    background-color: rgb(255, 255, 202);
+                                                    color: black;
+                                                }
+                                                """)
 
-            # Columna 0 (código)
-            globals.ui.tblSales.setItem(row, 0, QtWidgets.QTableWidgetItem(""))
-            globals.ui.tblSales.item(row, 0).setTextAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
+            # Initialize empty cells for 7 columns
+            for c in range(6):
+                globals.ui.tblSales.setItem(row, c, QtWidgets.QTableWidgetItem(""))
 
-            # Columna 2 (price)
-            globals.ui.tblSales.setItem(row, 2, QtWidgets.QTableWidgetItem(""))
+            # Make editable only product id (2) and amount (5)
+            for c in range(6):
+                it = globals.ui.tblSales.item(row, c)
+                if it:
+                    if c in (1, 4):
+                        it.setFlags(QtCore.Qt.ItemFlag.ItemIsSelectable | QtCore.Qt.ItemFlag.ItemIsEnabled | QtCore.Qt.ItemFlag.ItemIsEditable)
+                    else:
+                        it.setFlags(QtCore.Qt.ItemFlag.ItemIsSelectable | QtCore.Qt.ItemFlag.ItemIsEnabled)
 
-            # Columna 3 (cantidad)
-            globals.ui.tblSales.setItem(row, 3, QtWidgets.QTableWidgetItem(""))
-            globals.ui.tblSales.item(row, 3).setTextAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
-
-            # Columna 4 (total)
-            globals.ui.tblSales.setItem(row, 4, QtWidgets.QTableWidgetItem(""))
+            # Align columns: product id (2) and amount (5) centered
+            globals.ui.tblSales.item(row, 1).setTextAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
+            globals.ui.tblSales.item(row, 4).setTextAlignment(QtCore.Qt.AlignmentFlag.AlignCenter)
 
         except Exception as e:
             print("Error en guardar factura", e)
+            import traceback
+            traceback.print_exc()
 
-    def selectProduct(self=None, item=None):
-        try:
-            Conexion.selectProduct(item)
-        except Exception as e:
-            print("Error en guardar factura", e)
-
-    def cellsChanged(self, item):
+    @staticmethod
+    def cellsChanged(item):
         try:
             iva = 0.21
             row = item.row()
             col = item.column()
 
-            # Solo reaccionar en columnas código (0) o cantidad (3)
-            if col not in (0, 3):
+            # Only react on product ID (2) or amount (5)
+            if col not in (1, 4):
                 return
 
             value = item.text().strip()
@@ -157,56 +239,111 @@ class Invoice():
 
             globals.ui.tblSales.blockSignals(True)
 
-            if col == 0:
+            # If product ID changed, try to auto-fill name (3) and price (4)
+            if col == 1:
                 data = Conexion.selectProduct(value)
                 if not data:
                     QtWidgets.QMessageBox.critical(None, "Error", "Product not found")
                     globals.ui.tblSales.blockSignals(False)
                     return
-                # data: (nombre, precio)
-                globals.ui.tblSales.setItem(row, 1, QtWidgets.QTableWidgetItem(str(data[0])))
-                globals.ui.tblSales.setItem(row, 2, QtWidgets.QTableWidgetItem(str(data[1])))
+                # expected data: (name, price)
+                name = data[0]
+                price = float(data[1])
+                # Set name and price as non-editable items
+                name_item = QtWidgets.QTableWidgetItem(str(name))
+                name_item.setFlags(QtCore.Qt.ItemFlag.ItemIsSelectable | QtCore.Qt.ItemFlag.ItemIsEnabled)
+                globals.ui.tblSales.setItem(row, 2, name_item)
 
-            # Si ya hay producto, nombre, precio, cantidad y total
-            items = [globals.ui.tblSales.item(row, c) for c in range(5)]
-            if all(i and i.text().strip() for i in items):
-                code = items[2].text().strip()
-                name = items[3].text().strip()
-                price = float(items[4].text().strip())
-                qty = float(items[5].text().strip())
+                price_item = QtWidgets.QTableWidgetItem(f"{price:.2f}")
+                price_item.setFlags(QtCore.Qt.ItemFlag.ItemIsSelectable | QtCore.Qt.ItemFlag.ItemIsEnabled)
+                globals.ui.tblSales.setItem(row, 3, price_item)
+
+            # Calculate line total if we have price (4) and amount (5)
+            price_item = globals.ui.tblSales.item(row, 3)
+            qty_item = globals.ui.tblSales.item(row, 4)
+
+            if price_item and qty_item and price_item.text().strip() and qty_item.text().strip():
+                try:
+                    price = float(price_item.text())
+                    qty = float(qty_item.text())
+                except Exception:
+                    price = 0.0
+                    qty = 0.0
+
                 tot = round(price * qty, 2)
-                globals.ui.tblSales.setItem(row, 4, QtWidgets.QTableWidgetItem(f"{tot:.2f}"))
+                tot_item = QtWidgets.QTableWidgetItem(f"{tot:.2f}")
+                tot_item.setFlags(QtCore.Qt.ItemFlag.ItemIsSelectable | QtCore.Qt.ItemFlag.ItemIsEnabled)
+                globals.ui.tblSales.setItem(row, 5, tot_item)
 
-                line = [globals.ui.lblNumfac.text(), code, name, price, qty, tot]
-                globals.linesales.append(line)
-                print(globals.linesales)
+            # Recompute subtotal across table rows (col 6)
+            subtotal = 0.0
+            for r in range(globals.ui.tblSales.rowCount()):
+                it = globals.ui.tblSales.item(r, 5)
+                if it and it.text().strip():
+                    try:
+                        subtotal += float(it.text())
+                    except Exception:
+                        pass
 
-                # Calcular subtotal acumulado
-                globals.subtotal += tot
-                globals.ui.lblSubtotal.setText(f"{globals.subtotal:.2f} €")
-                globals.ui.lblIva.setText(f"{globals.subtotal * iva:.2f} €")
-                total = round(globals.subtotal + (globals.subtotal * iva))
-                globals.ui.lblTotal.setText(f"{total:.2f} €")
+            globals.subtotal = subtotal
+            globals.ui.lblSubtotal.setText(f"{globals.subtotal:.2f} €")
+            globals.ui.lblIva.setText(f"{globals.subtotal * iva:.2f} €")
+            total = round(globals.subtotal + (globals.subtotal * iva), 2)
+            globals.ui.lblTotal.setText(f"{total:.2f} €")
+
+            # If both product id and qty are filled and this is the last row, append a new editable row
+            last_row = globals.ui.tblSales.rowCount() - 1
+            current_has_product = globals.ui.tblSales.item(row, 1) and globals.ui.tblSales.item(row, 1).text().strip()
+            current_has_qty = globals.ui.tblSales.item(row, 4) and globals.ui.tblSales.item(row, 4).text().strip()
+
+            if row == last_row and current_has_product and current_has_qty:
+                record = [globals.ui.lblNumfac.text().strip(), globals.ui.tblSales.item(row, 1).text().strip(),
+                         globals.ui.tblSales.item(row, 2).text().strip(), globals.ui.tblSales.item(row, 3).text().strip(),
+                         globals.ui.tblSales.item(row, 4).text().strip(), globals.ui.tblSales.item(row, 5).text().strip()]
+                globals.linesales.append(record)
+                globals.ui.tblSales.setRowCount(last_row + 2)
+                # Initialize new row (editable on cols 2 and 5)
+                for c in range(6):
+                    it = globals.ui.tblSales.item(last_row + 1, c)
+                    if it:
+                        if c in (1, 4):
+                            it.setFlags(QtCore.Qt.ItemFlag.ItemIsSelectable | QtCore.Qt.ItemFlag.ItemIsEnabled | QtCore.Qt.ItemFlag.ItemIsEditable)
+                        else:
+                            it.setFlags(QtCore.Qt.ItemFlag.ItemIsSelectable | QtCore.Qt.ItemFlag.ItemIsEnabled)
 
         except Exception as e:
             print("Error en guardar factura", e)
+            import traceback
+            traceback.print_exc()
 
         finally:
             globals.ui.tblSales.blockSignals(False)
 
-    @staticmethod
-    def saveSales():
+
+    def saveSale(self):
         try:
-            for data in globals.linesales:
-                correct = Conexion.saveSales(data)
-                if globals.linesales[-1] and correct:
-                    mbox = QtWidgets.QMessageBox()
-                    mbox.setWindowTitle("Sales Saved")
-                    mbox.setIcon(QtWidgets.QMessageBox.Icon.Information)
-                    mbox.setText("Sales saved")
-                    mbox.setStandardButtons(QtWidgets.QMessageBox.StandardButton.Ok)
-                    if mbox.exec():
-                        print("NO ENTIENDO NADA")
+            data  = globals.linesales
+            success = False
+            for row in data:
+                Conexion.saveSale(row)
+                success = True
+
+            if success:
+                mbox = QtWidgets.QMessageBox()
+                mbox.setWindowTitle("Information")
+                mbox.setIcon(QtWidgets.QMessageBox.Icon.Information)
+                mbox.setText("The sale has been saved")
+                mbox.setStandardButtons(QtWidgets.QMessageBox.StandardButton.Ok)
+                if mbox.exec():
+                    mbox.hide
+            else:
+                mbox = QtWidgets.QMessageBox()
+                mbox.setWindowTitle("Warning")
+                mbox.setIcon(QtWidgets.QMessageBox.Icon.Warning)
+                mbox.setText("Error saving the sale.")
+                mbox.setStandardButtons(QtWidgets.QMessageBox.StandardButton.Ok)
+                if mbox.exec():
+                    mbox.hide
 
         except Exception as e:
             print("Error en guardar factura", e)

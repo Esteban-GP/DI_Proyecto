@@ -289,16 +289,17 @@ class Conexion:
     def selectProduct(item):
         try:
             query = QtSql.QSqlQuery()
-            query.prepare("SELECT name, price FROM productos WHERE idprod = :id")
+            query.prepare("SELECT name, unityprice FROM productos WHERE idprod = :id")
             query.bindValue(":id", str(item))
             if query.exec():
                 while query.next():
                     row = [str(query.value(i)) for i in range(query.record().count())]
+                    return row
         except Exception as e:
             print("Error selectProduct", e)
 
 
-    def saveSales(data):
+    def saveSale(data):
         try:
             query = QtSql.QSqlQuery()
             query.prepare("INSERT INTO sales (idFac, idProd, product, uniprice, amount, total) "
@@ -313,3 +314,20 @@ class Conexion:
                 return True
         except Exception as e:
             print("Error en saveSales", e)
+
+
+    def getSales(idFac):
+        try:
+            query = QtSql.QSqlQuery()
+            query.prepare("SELECT * FROM sales WHERE idFac = :idFac ORDER BY idv ASC")
+            query.bindValue(":idFac", str(idFac))
+            records = []
+            if query.exec():
+                while query.next():
+                    row = [str(query.value(i)) for i in range(query.record().count())]
+                    records.append(row)
+
+            return records
+
+        except Exception as e:
+            print("Error en getSales", e)

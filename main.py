@@ -26,6 +26,7 @@ class Main(QtWidgets.QMainWindow):
         Events.resizeTabCustomer(self)
         Events.resizeTabProds(self)
         Events.resizeTabFac(self)
+        Events.resizeTabSales(self)
         Events.loadStatusBar(self)
         Invoice.activeSales()
         self.setStyleSheet(load_stylesheet())
@@ -75,6 +76,7 @@ class Main(QtWidgets.QMainWindow):
 
         globals.ui.btnSavefac.clicked.connect(Invoice.saveInvoice)
         globals.ui.btnResetfac.clicked.connect(Invoice.cleanFac)
+        globals.ui.btnSaveSale.clicked.connect(Invoice.saveSale)
 
         globals.ui.btnSaveprod.clicked.connect(Products.saveProd)
         globals.ui.btnModifprod.clicked.connect(Products.modifProd)
@@ -89,6 +91,8 @@ class Main(QtWidgets.QMainWindow):
         globals.ui.tblProdlist.clicked.connect(Products.selectProd)
 
         globals.ui.tblFaclist.clicked.connect(Invoice.selectInvoice)
+
+        globals.ui.tblSales.itemChanged.connect(Invoice.cellsChanged)
 
 
 if __name__ == "__main__":

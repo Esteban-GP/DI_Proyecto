@@ -94,6 +94,10 @@ class Events:
             print("error en resize tabla clients: ", e)
 
     def resizeTabProds(self):
+        """
+            Modulo para ajustar el tamaño de las columnas de la tabla de productos
+            :return:
+        """
         try:
             header = globals.ui.tblProdlist.horizontalHeader()
             for i in range(header.count()):
@@ -125,12 +129,12 @@ class Events:
         except Exception as e:
             print("error en resize tabla clients: ", e)
 
-    def resizeTabFac(self):
+    def resizeTabSales(self):
         try:
             header = globals.ui.tblSales.horizontalHeader()
             for i in range(header.count()):
                 if i == 6:
-                    header.setSelectionResizeMode(i, QtWidgets.QHeaderView.ResizeMode.ResizeToContents)
+                    header.setSectionResizeMode(i, QtWidgets.QHeaderView.ResizeMode.ResizeToContents)
                 else:
                     header.setSectionResizeMode(i, QtWidgets.QHeaderView.ResizeMode.Stretch)
                 header_items = globals.ui.tblSales.horizontalHeaderItem(i)
