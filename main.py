@@ -6,6 +6,7 @@ from window import *
 from venAux import Calendar, About, FileDialogOpen
 from reports import Reports
 from invoice import *
+from PyQt6.QtCore import Qt
 
 import styles
 import sys
@@ -30,6 +31,8 @@ class Main(QtWidgets.QMainWindow):
         Events.loadStatusBar(self)
         Invoice.activeSales()
         self.setStyleSheet(load_stylesheet())
+        globals.ui.lblPrint.setAttribute(Qt.WidgetAttribute.WA_TransparentForMouseEvents, True)
+
 
         # Conexion
         varcli = True
@@ -77,6 +80,7 @@ class Main(QtWidgets.QMainWindow):
         globals.ui.btnSavefac.clicked.connect(Invoice.saveInvoice)
         globals.ui.btnResetfac.clicked.connect(Invoice.cleanFac)
         globals.ui.btnSaveSale.clicked.connect(Invoice.saveSale)
+        globals.ui.btnPrint.clicked.connect(Invoice.printInvoice)
 
         globals.ui.btnSaveprod.clicked.connect(Products.saveProd)
         globals.ui.btnModifprod.clicked.connect(Products.modifProd)
@@ -93,6 +97,8 @@ class Main(QtWidgets.QMainWindow):
         globals.ui.tblFaclist.clicked.connect(Invoice.selectInvoice)
 
         globals.ui.tblSales.itemChanged.connect(Invoice.cellsChanged)
+
+
 
 
 if __name__ == "__main__":

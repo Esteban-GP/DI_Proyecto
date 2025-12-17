@@ -166,7 +166,7 @@ class Customers:
 
     def saveCli(self):
         try:
-            newCli = [globals.ui.txtDnicli.text(), globals.ui.txtAltacli.text(), globals.ui.txtNomecli.text(),
+            newCli = [globals.ui.txtDnicli.text(), globals.ui.txtAltacli.text(), globals.ui.txtApelcli.text(), globals.ui.txtNomecli.text(),
                       globals.ui.txtEmailcli.text(), globals.ui.txtMobilcli.text(), globals.ui.txtDircli.text(),
                       globals.ui.cmbProvcli.currentText(), globals.ui.cmbMunicli.currentText()]
             if globals.ui.rbtFacpaper.isChecked():

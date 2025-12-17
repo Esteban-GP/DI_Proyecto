@@ -37,6 +37,19 @@ QPushButton#btnDelprod:hover {
     background-color: #FF3333;
 }
 
+/*QPushButton#btnPrint {
+    background-color: #4A90E2;
+    color: white;
+    border: none;
+    display: flex;
+    font-weight: bold;
+    flex-direction: column;
+}
+
+QPushButton#btnPrint:hover {
+    background-color: #357ABD;
+}*/
+
 
 /*
 QPushButton#btnSavecli {

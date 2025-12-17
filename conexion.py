@@ -123,7 +123,7 @@ class Conexion:
         try:
             query = QtSql.QSqlQuery()
             query.prepare("INSERT INTO customers (dni_nie, adddata, surname, name, mail, mobile, address, province, city, invoicetype, historical) VALUES "
-                          " ( :dni_nie, :adddata, :surname, :surname, :name, :mail, :mobile, :address, :province, :city, :invoicetype, :historical)")
+                          " ( :dni_nie, :adddata, :surname, :name, :mail, :mobile, :address, :province, :city, :invoicetype, :historical)")
             query.bindValue(":dni_nie", str(newCli[0]))
             query.bindValue(":adddata", str(newCli[1]))
             query.bindValue(":surname", str(newCli[2]))
@@ -135,11 +135,11 @@ class Conexion:
             query.bindValue(":city", str(newCli[8]))
             query.bindValue(":invoicetype", str(newCli[9]))
             query.bindValue(":historical", str(True))
-            query.exec()
-
             if query.exec():
+                print("SE ha añadido a la base de datos")
                 return True
             else:
+                print("Hubo un error")
                 return False
         except Exception as e:
             print("Error addCli", e)
@@ -195,7 +195,7 @@ class Conexion:
             else:
                 return False
         except Exception as e:
-            print("Error addCli", e)
+            print("Error addProd", e)
 
     def dataOneProduct(code):
         try:
@@ -263,12 +263,30 @@ class Conexion:
             query.bindValue(":date", str(date.today()))
 
             if query.exec():
-                print(str(date.today()))
                 return True
             else:
                 return False
         except Exception as e:
             print("Error insert invoice", e)
+
+
+    def invoiceWithReturn(dni):
+        try:
+            query = QtSql.QSqlQuery()
+            query.prepare("INSERT INTO invoices (dni_nie, date) VALUES ( :dni_nie, :date)")
+            query.bindValue(":dni_nie", str(dni))
+            query.bindValue(":date", str(date.today()))
+
+            if query.exec():
+                invoice_id = query.lastInsertId()
+                print(invoice_id)
+                return invoice_id
+            else:
+                print(query.lastError().text())
+                return None
+        except Exception as e:
+            print("Error insert invoice", e)
+
 
 
     def allInvoices(self):
@@ -331,3 +349,18 @@ class Conexion:
 
         except Exception as e:
             print("Error en getSales", e)
+
+    def getOneInvoice(invoiceId):
+        try:
+            query = QtSql.QSqlQuery()
+            query.prepare("SELECT * FROM invoices WHERE idFac = :id")
+            query.bindValue(":id", str(invoiceId))
+            record = []
+            if query.exec():
+                while query.next():
+                    row = [str(query.value(i)) for i in range(query.record().count())]
+                    record.append(row)
+            return record
+
+        except Exception as e:
+            print("Error en getOneInvoice", e)

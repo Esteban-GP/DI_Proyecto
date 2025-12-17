@@ -3,15 +3,16 @@ from PyQt6 import QtWidgets, QtCore
 import globals
 from conexion import Conexion
 from events import Events
+from reports import Reports
 
 
 class Invoice():
+    reports = Reports()
+
     @staticmethod
     def buscaCli(dni):
         try:
-            if dni == "" or Conexion.buscaCli(dni):
-                if dni == "":
-                    dni = "000000000T"
+            if Conexion.buscaCli(dni):
                 record = Conexion.dataOneCustomer(dni)
                 globals.ui.lblNamefac.setText(record[2] + ' ' + record[3])
                 globals.ui.lblTypefac.setText(record[9])
@@ -28,18 +29,60 @@ class Invoice():
         except Exception as error:
             print("No se pudo obtener la factura", error)
 
-
     def cleanFac(self):
         try:
-            boxes = [globals.ui.txtDnifac, globals.ui.lblNamefac, globals.ui.lblTypefac,
-                     globals.ui.lblDirfac, globals.ui.lblMobilefac, globals.ui.lblStatusfac]
+            # --- LIMPIAR CAMPOS DE TEXTO Y LABELS ---
+            boxes = [
+                globals.ui.txtDnifac, globals.ui.lblNamefac, globals.ui.lblTypefac,
+                globals.ui.lblDirfac, globals.ui.lblMobilefac, globals.ui.lblStatusfac,
+                globals.ui.lblNumfac, globals.ui.lblFechafac, globals.ui.lblSubtotal,
+                globals.ui.lblTotal, globals.ui.lblIva
+            ]
+
             for box in boxes:
                 box.setText("")
+
+            table = globals.ui.tblSales
+            table.setRowCount(0)
+            table.setRowCount(1)
+
+            table.setEditTriggers(
+                QtWidgets.QAbstractItemView.EditTrigger.AllEditTriggers
+            )
+
+            for c in range(6):
+                table.setItem(0, c, QtWidgets.QTableWidgetItem(""))
+
+            for c in range(6):
+                item = table.item(0, c)
+                if not item:
+                    continue
+
+                if c in (1, 4):
+                    item.setFlags(
+                        QtCore.Qt.ItemFlag.ItemIsSelectable |
+                        QtCore.Qt.ItemFlag.ItemIsEnabled |
+                        QtCore.Qt.ItemFlag.ItemIsEditable
+                    )
+                else:
+                    item.setFlags(
+                        QtCore.Qt.ItemFlag.ItemIsSelectable |
+                        QtCore.Qt.ItemFlag.ItemIsEnabled
+                    )
+
+            globals.linesales.clear()
+            globals.subtotal = 0
+
+            globals.ui.btnSaveSale.setEnabled(True)
+
         except Exception as e:
-            print("Error en limpiar factura", e)
+            print("Error en cleanFac:", e)
 
     def saveInvoice(self):
         dni = globals.ui.txtDnifac.text().upper()
+        if dni == "":
+            dni = "00000000T"
+
         try:
             if Invoice.buscaCli(dni):
                 if Conexion.insertInvoice(dni):
@@ -73,6 +116,20 @@ class Invoice():
         except Exception as e:
             print("Error en guardar factura", e)
 
+
+    def saveWithReturn(self):
+        dni = globals.ui.txtDnifac.text().upper()
+        if dni == "":
+            dni = "00000000T"
+        print("entra?")
+        try:
+            if Invoice.buscaCli(dni):
+                id = Conexion.invoiceWithReturn(dni)
+                return id
+
+        except Exception as e:
+            print("Error en guardar factura", e)
+
     def loadInvoices(self):
         try:
             records = Conexion.allInvoices(self)
@@ -86,6 +143,14 @@ class Invoice():
 
         except Exception as e:
             print("Error en guardar factura", e)
+
+
+    def getOneInvoice(invoiceId):
+        try:
+            record = Conexion.getOneInvoice(invoiceId)
+            print(record)
+        except Exception as e:
+            print("Error en cargar factura", e)
 
 
     def selectInvoice(self):
@@ -117,6 +182,7 @@ class Invoice():
                 lines = []
 
             if lines:
+                globals.ui.btnSaveSale.setEnabled(False)
                 globals.ui.tblSales.setRowCount(len(lines))
                 globals.linesales = []
                 for i, ln in enumerate(lines):
@@ -143,7 +209,7 @@ class Invoice():
                 globals.ui.tblSales.setEditTriggers(QtWidgets.QAbstractItemView.EditTrigger.NoEditTriggers)
 
                 # Recalculate subtotal for this invoice
-                globals.subtotal = sum(line[6] for line in globals.linesales)
+
                 iva = 0.21
                 globals.ui.lblSubtotal.setText(f"{globals.subtotal:.2f} €")
                 globals.ui.lblIva.setText(f"{globals.subtotal * iva:.2f} €")
@@ -175,6 +241,8 @@ class Invoice():
                 globals.ui.lblSubtotal.setText(f"0.00 €")
                 globals.ui.lblIva.setText(f"0.00 €")
                 globals.ui.lblTotal.setText(f"0.00 €")
+
+
 
         except Exception as e:
             print("error en selectInvoice ", e)
@@ -245,6 +313,7 @@ class Invoice():
                 if not data:
                     QtWidgets.QMessageBox.critical(None, "Error", "Product not found")
                     globals.ui.tblSales.blockSignals(False)
+                    globals.ui.tableSales.item(row, 1, "")
                     return
                 # expected data: (name, price)
                 name = data[0]
@@ -322,6 +391,11 @@ class Invoice():
 
     def saveSale(self):
         try:
+            id = Invoice.invoiceExist(self)
+            if (id != None):
+                for row in globals.linesales:
+                    row[0] = id
+
             data  = globals.linesales
             success = False
             for row in data:
@@ -344,6 +418,36 @@ class Invoice():
                 mbox.setStandardButtons(QtWidgets.QMessageBox.StandardButton.Ok)
                 if mbox.exec():
                     mbox.hide
+
+            Invoice.loadInvoices(self)
+
+        except Exception as e:
+            print("Error en guardar factura", e)
+
+
+    def invoiceExist(self):
+        try:
+            if globals.linesales[0][0] == "":
+                globals.ui.txtDnifac.setText("00000000T")
+                id = Invoice.saveWithReturn(self)
+                return id
+        except Exception as e:
+            print("Error en guardar factura", e)
+
+    def printInvoice(self):
+        try:
+            id = globals.ui.lblNumfac.text().strip()
+            if id == "":
+                mbox = QtWidgets.QMessageBox()
+                mbox.setWindowTitle("Warning")
+                mbox.setIcon(QtWidgets.QMessageBox.Icon.Warning)
+                mbox.setText("Error printing the invoice.")
+                mbox.setStandardButtons(QtWidgets.QMessageBox.StandardButton.Ok)
+                if mbox.exec():
+                    mbox.hide
+            else:
+                r = Reports()
+                r.reportInvoice(id)
 
         except Exception as e:
             print("Error en guardar factura", e)
