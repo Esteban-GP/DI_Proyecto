@@ -4,6 +4,7 @@ from reportlab.pdfgen import canvas
 import os
 
 from conexion import Conexion
+from globals import subtotal
 
 
 class Reports():
@@ -34,7 +35,7 @@ class Reports():
                 self.c.drawString(55, 785, "EMPRESA TEIS")
                 self.c.drawImage(path_logo, 460, 720, width=80, height=80)
                 self.c.drawCentredString(300, 675, titulo)
-                self.c.line(40, 665, 550, 665)
+
                 # Company details
                 self.c.setFont('Helvetica', 9)
                 self.c.drawString(55, 760, "CIF: B12345678")
@@ -70,6 +71,7 @@ class Reports():
             records = Conexion.listCustomers(False)
             items = ["DNI_NIE", "SURNAME", "NAME", "MOBILE", "CITY", "INVOICE TYPE", "STATUS"]
             self.c.setFont("Helvetica-Bold", 10)
+            self.c.line(40, 665, 550, 665)
             self.c.drawString(55, 651, str(items[0]))
             self.c.drawString(120, 651, str(items[1]))
             self.c.drawString(215, 651, str(items[2]))
@@ -87,6 +89,7 @@ class Reports():
                     self.c.drawString(450, 75, "Página siguiente...")
                     self.c.showPage()  # crea una nueva página
                     items = ["DNI_NIE", "SURNAME", "NAME", "MOBILE", "CITY", "INVOICE TYPE", "STATUS"]
+                    self.c.line(40, 665, 550, 665)
                     self.c.setFont("Helvetica-Bold", 10)
                     self.c.drawString(55, 650, str(items[0]))
                     self.c.drawString(75, 650, str(items[1]))
@@ -130,6 +133,8 @@ class Reports():
 
     def reportInvoice(self, idFac):
 
+        subtotal = 0
+
         rootPath = '.\\invoices'
         data = datetime.now().strftime("%m_%d_%Y_%I_%M_%S")
         self.namereportinv = data + '_invoice.pdf'
@@ -140,21 +145,44 @@ class Reports():
             titulo = "Factura nº" + str(idFac)
             self.footer(titulo)
             self.toReport(titulo)
-            self.c.setFont("Helvetica-Bold", 15)
-            self.c.drawString(510, 670, "Nº:" + str(idFac))
+            self.c.setFont("Helvetica-Bold", 13)
+            self.c.drawString(515, 625, "Nº:" + str(idFac))
 
             records = Conexion.getSales(idFac)
-            items = ["Sale ID", "Product ID", "Product", "Price p/u", "Amount", "Total"]
-            self.c.setFont("Helvetica-Bold", 10)
-            self.c.drawString(55, 651, items[0])
-            self.c.drawString(115, 651, items[1])
-            self.c.drawString(185, 651, items[2])
-            self.c.drawString(315, 651, items[3])
-            self.c.drawString(385, 651, items[4])
-            self.c.drawString(490, 651, items[5])
-            self.c.line(40, 645, 550, 645)
+            sale = Conexion.getOneInvoice(idFac)
 
-            y = 630
+            customer = Conexion.dataOneCustomer(sale[0][1])
+
+
+            if (customer[0] == "00000000T"):
+                self.c.drawString(190, 625, "FACTURA SIMPLIFICADA")
+            else:
+                self.c.setFont("Helvetica-Bold", 10)
+                self.c.drawRightString(545, 705, "Cliente:")
+                self.c.setFont("Helvetica", 10)
+                self.c.drawRightString(545, 685, "Nombre: " + customer[2] + ", " + customer[3])
+                self.c.drawRightString(545, 670, "Email: " + customer[4])
+                self.c.drawRightString(545, 655, "Telefono: " + customer[5])
+
+
+
+            items = ["Sale ID", "Product ID", "Product", "Price p/u", "Amount", "Total"]
+            self.c.line(40, 615, 550, 615)
+            self.c.setFont("Helvetica-Bold", 10)
+            self.c.drawString(55, 601, items[0])
+            self.c.drawString(115, 601, items[1])
+            self.c.drawString(185, 601, items[2])
+            self.c.drawString(315, 601, items[3])
+            self.c.drawString(385, 601, items[4])
+            self.c.drawRightString(550, 601, items[5])
+            self.c.line(40, 595, 550, 595)
+
+
+
+
+
+
+            y = 580
 
             for record in records:
                 if y <= 90:
@@ -164,25 +192,38 @@ class Reports():
 
                     # Repetir cabecera en nueva página
                     self.c.setFont("Helvetica-Bold", 10)
-                    self.c.drawString(55, 651, items[0])
-                    self.c.drawString(115, 651, items[1])
-                    self.c.drawString(185, 651, items[2])
-                    self.c.drawString(315, 651, items[3])
-                    self.c.drawString(385, 651, items[4])
-                    self.c.drawString(445, 651, items[5])
-                    self.c.line(40, 645, 550, 645)
-                    y = 630
+                    self.c.line(40, 615, 550, 615)
+                    self.c.drawString(55, 601, items[0])
+                    self.c.drawString(115, 601, items[1])
+                    self.c.drawString(185, 601, items[2])
+                    self.c.drawString(315, 601, items[3])
+                    self.c.drawString(385, 601, items[4])
+                    self.c.drawString(550, 601, items[5])
+                    self.c.line(40, 595, 550, 595)
+                    y = 580
 
-                self.c.setFont("Helvetica", 8)
+                self.c.setFont("Helvetica", 9)
 
                 self.c.drawString(55, y, str(record[0]))  # Sale ID
                 self.c.drawString(115, y, str(record[2]))  # Product ID
                 self.c.drawString(185, y, record[3])  # Product
-                self.c.drawRightString(350, y, record[4])  # Price p/u
-                self.c.drawRightString(410, y, str(record[5]))  # Amount
-                self.c.drawRightString(500, y, record[6]) # Total
+                self.c.drawRightString(330, y, record[4])  # Price p/u
+                self.c.drawRightString(395, y, str(record[5]))  # Amount
+                self.c.drawRightString(550, y, record[6]) # Total
+                subtotal = subtotal + float(record[6])
+
 
                 y -= 25
+
+            self.c.setFont("Helvetica-Bold", 10)
+            self.c.line(450, y+15, 550, y+15)
+            self.c.drawRightString(490, y, "Subtotal:")  # Total
+            self.c.drawRightString(490, y-15, "IVA:")  # Total
+            self.c.drawRightString(490, y-50, "Total:")  # Total
+            self.c.drawRightString(550, y, str(subtotal) + " €")  # Total
+            self.c.drawRightString(550, y - 15, str(round(subtotal * 0.21, 2)) + " €")  # Total
+            self.c.drawRightString(550, y - 50, str(round(subtotal + subtotal * 0.21, 2)) + " €")  # Total
+
 
             self.c.save()
 

@@ -107,7 +107,7 @@ class Conexion:
     def deleteCli(dni):
         try:
             query = QtSql.QSqlQuery()
-            query.prepare("UPDATE customers SET historical = :value WHERE dni = :dni")
+            query.prepare("UPDATE customers SET historical = :value WHERE dni_nie  = :dni")
             query.bindValue(":dni", dni)
             query.bindValue(":value", str(False))
             if query.exec():
@@ -119,7 +119,6 @@ class Conexion:
 
     @staticmethod
     def addCli(newCli):
-        print(newCli)
         try:
             query = QtSql.QSqlQuery()
             query.prepare("INSERT INTO customers (dni_nie, adddata, surname, name, mail, mobile, address, province, city, invoicetype, historical) VALUES "
@@ -147,7 +146,7 @@ class Conexion:
     def modifCli(dni, modifCli):
         try:
             query = QtSql.QSqlQuery()
-            query.prepare("UPDATE customers SET addData= :adddata, surname= :surname, name= :name, mail= :mail, mobile= :mobile, address= :address, province= :province, city= :city, invoicetype= :invoicetype WHERE dni = :dni")
+            query.prepare("UPDATE customers SET addData= :adddata, surname= :surname, name= :name, mail= :mail, mobile= :mobile, address= :address, province= :province, city= :city, invoicetype= :invoicetype WHERE dni_nie = :dni")
             query.bindValue(":dni", str(dni))
             query.bindValue(":adddata", str(modifCli[0]))
             query.bindValue(":surname", str(modifCli[1]))
@@ -279,7 +278,6 @@ class Conexion:
 
             if query.exec():
                 invoice_id = query.lastInsertId()
-                print(invoice_id)
                 return invoice_id
             else:
                 print(query.lastError().text())
@@ -330,6 +328,7 @@ class Conexion:
             query.bindValue(":total", float(data[5]))
             if query.exec():
                 return True
+
         except Exception as e:
             print("Error en saveSales", e)
 
@@ -361,6 +360,19 @@ class Conexion:
                     row = [str(query.value(i)) for i in range(query.record().count())]
                     record.append(row)
             return record
+
+        except Exception as e:
+            print("Error en getOneInvoice", e)
+
+    def deleteInvoice(invoiceId):
+        try:
+            query = QtSql.QSqlQuery()
+            query.prepare("DELETE FROM invoices WHERE idFac = :id")
+            query.bindValue(":id", str(invoiceId))
+            if query.exec():
+                return True
+            else:
+                return False
 
         except Exception as e:
             print("Error en getOneInvoice", e)

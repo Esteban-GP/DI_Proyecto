@@ -1,4 +1,7 @@
+from PIL.ImageQt import qt_version
 from PyQt6 import QtWidgets, QtCore
+from PyQt6.QtGui import QIcon
+from PyQt6.QtWidgets import QPushButton
 
 import globals
 from conexion import Conexion
@@ -74,6 +77,7 @@ class Invoice():
             globals.subtotal = 0
 
             globals.ui.btnSaveSale.setEnabled(True)
+            Invoice.showDeleteButton(0)
 
         except Exception as e:
             print("Error en cleanFac:", e)
@@ -121,7 +125,6 @@ class Invoice():
         dni = globals.ui.txtDnifac.text().upper()
         if dni == "":
             dni = "00000000T"
-        print("entra?")
         try:
             if Invoice.buscaCli(dni):
                 id = Conexion.invoiceWithReturn(dni)
@@ -134,12 +137,69 @@ class Invoice():
         try:
             records = Conexion.allInvoices(self)
             index = 0
+
             for record in records:
                 globals.ui.tblFaclist.setRowCount(index + 1)
                 globals.ui.tblFaclist.setItem(index, 0, QtWidgets.QTableWidgetItem(str(record[0])))
                 globals.ui.tblFaclist.setItem(index, 1, QtWidgets.QTableWidgetItem(str(record[1])))
                 globals.ui.tblFaclist.setItem(index, 2, QtWidgets.QTableWidgetItem(str(record[2])))
+
+                btn_del = QtWidgets.QPushButton()
+                btn_del.setText("")
+                btn_del.setIcon(QIcon("img/basura.png"))
+                btn_del.setIconSize(QtCore.QSize(28, 28))
+                btn_del.setFixedSize(QtCore.QSize(32, 32))
+                btn_del.setStyleSheet("background-color: transparent; border: none")
+                btn_del.setProperty("numFac", record[0])
+                btn_del.clicked.connect(Invoice.deleteInvoice)
+
+
+                globals.ui.tblFaclist.setCellWidget(index, 3, btn_del)
+
                 index += 1
+
+        except Exception as e:
+            print("Error en guardar factura", e)
+
+    def deleteInvoice(item):
+        try:
+            btn = QtWidgets.QApplication.instance().sender()
+            numFac = btn.property("numFac")
+            ventas = Conexion.getSales(numFac)
+            if ventas and len(ventas) > 0:
+                mbox = QtWidgets.QMessageBox()
+                mbox.setWindowTitle("Warning")
+                mbox.setIcon(QtWidgets.QMessageBox.Icon.Warning)
+                mbox.setText("The invoice is not empty")
+                mbox.setStandardButtons(QtWidgets.QMessageBox.StandardButton.Ok)
+                if mbox.exec():
+                    mbox.hide
+
+                return False
+
+
+            if Conexion.deleteInvoice(numFac):
+                mbox = QtWidgets.QMessageBox()
+                mbox.setWindowTitle("Information")
+                mbox.setIcon(QtWidgets.QMessageBox.Icon.Information)
+                mbox.setText("The invoice has been deleted")
+                mbox.setStandardButtons(QtWidgets.QMessageBox.StandardButton.Ok)
+                if mbox.exec():
+                    mbox.hide
+
+                Invoice.loadInvoices(self=None)
+
+            else:
+                mbox = QtWidgets.QMessageBox()
+                mbox.setWindowTitle("Warning")
+                mbox.setIcon(QtWidgets.QMessageBox.Icon.Warning)
+                mbox.setText("Error deleting the invoice in the database")
+                mbox.setStandardButtons(QtWidgets.QMessageBox.StandardButton.Ok)
+                if mbox.exec():
+                    mbox.hide
+
+
+
 
         except Exception as e:
             print("Error en guardar factura", e)
@@ -148,7 +208,6 @@ class Invoice():
     def getOneInvoice(invoiceId):
         try:
             record = Conexion.getOneInvoice(invoiceId)
-            print(record)
         except Exception as e:
             print("Error en cargar factura", e)
 
@@ -177,7 +236,6 @@ class Invoice():
             lines = []
             try:
                 lines = Conexion.getSales(invoice_id)
-                print(lines)
             except Exception:
                 lines = []
 
@@ -241,6 +299,8 @@ class Invoice():
                 globals.ui.lblSubtotal.setText(f"0.00 €")
                 globals.ui.lblIva.setText(f"0.00 €")
                 globals.ui.lblTotal.setText(f"0.00 €")
+            for row in range(globals.ui.tblSales.rowCount()):
+                Invoice.showDeleteButton(row-1)
 
 
 
@@ -248,6 +308,79 @@ class Invoice():
             print("error en selectInvoice ", e)
             import traceback
             traceback.print_exc()
+
+    @staticmethod
+    def selectInvoiceById(invoice_id):
+        try:
+            try:
+                lines = Conexion.getSales(invoice_id)
+            except Exception:
+                lines = []
+
+            if lines:
+                globals.ui.btnSaveSale.setEnabled(False)
+                globals.ui.tblSales.setRowCount(len(lines))
+                globals.linesales = []
+                for i, ln in enumerate(lines):
+                    idSale, idFac, pid, name, price, qty, total = ln
+                    globals.ui.tblSales.setItem(i, 0, QtWidgets.QTableWidgetItem(str(idSale)))
+                    globals.ui.tblSales.setItem(i, 1, QtWidgets.QTableWidgetItem(str(pid)))
+                    globals.ui.tblSales.setItem(i, 2, QtWidgets.QTableWidgetItem(str(name)))
+                    globals.ui.tblSales.setItem(i, 3, QtWidgets.QTableWidgetItem(f"{float(price):.2f}"))
+                    globals.ui.tblSales.setItem(i, 4, QtWidgets.QTableWidgetItem(f"{float(qty):.2f}"))
+                    globals.ui.tblSales.setItem(i, 5, QtWidgets.QTableWidgetItem(f"{float(total):.2f}"))
+
+                    # make each cell in the row non-editable except IDProd (2) and Amount (5)
+                    for c in range(6):
+                        it = globals.ui.tblSales.item(i, c)
+                        if it:
+                            if c in (1, 4):
+                                it.setFlags(QtCore.Qt.ItemFlag.ItemIsSelectable | QtCore.Qt.ItemFlag.ItemIsEnabled | QtCore.Qt.ItemFlag.ItemIsEditable)
+                            else:
+                                it.setFlags(QtCore.Qt.ItemFlag.ItemIsSelectable | QtCore.Qt.ItemFlag.ItemIsEnabled)
+
+                    # store internal representation: [idSale, idFac, pid, name, price, qty, total]
+                    globals.linesales.append([idSale, pid, name, float(price), float(qty), float(total)])
+
+                globals.ui.tblSales.setEditTriggers(QtWidgets.QAbstractItemView.EditTrigger.NoEditTriggers)
+
+                # Recalculate subtotal for this invoice
+
+                iva = 0.21
+                globals.ui.lblSubtotal.setText(f"{globals.subtotal:.2f} €")
+                globals.ui.lblIva.setText(f"{globals.subtotal * iva:.2f} €")
+                total = round(globals.subtotal + (globals.subtotal * iva), 2)
+                globals.ui.lblTotal.setText(f"{total:.2f} €")
+
+            else:
+                # New / empty invoice: allow editing, clear table and subtotal
+                globals.ui.tblSales.setRowCount(1)
+                # Ensure 7 columns exist and fill with empty items
+                for c in range(6):
+                    globals.ui.tblSales.setItem(0, c, QtWidgets.QTableWidgetItem(""))
+
+                # Keep idSale and idFac empty for new invoice; product id editable (col 2)
+                globals.ui.tblSales.item(0, 0).setText("")
+
+                # Set item flags: only columns 2 (IDProd) and 5 (Amount) editable
+                for c in range(6):
+                    it = globals.ui.tblSales.item(0, c)
+                    if it:
+                        if c in (1, 4):
+                            it.setFlags(QtCore.Qt.ItemFlag.ItemIsSelectable | QtCore.Qt.ItemFlag.ItemIsEnabled | QtCore.Qt.ItemFlag.ItemIsEditable)
+                        else:
+                            it.setFlags(QtCore.Qt.ItemFlag.ItemIsSelectable | QtCore.Qt.ItemFlag.ItemIsEnabled)
+
+                globals.ui.tblSales.setEditTriggers(QtWidgets.QAbstractItemView.EditTrigger.AllEditTriggers)
+                globals.linesales = []
+                globals.subtotal = 0.0
+                globals.ui.lblSubtotal.setText(f"0.00 €")
+                globals.ui.lblIva.setText(f"0.00 €")
+                globals.ui.lblTotal.setText(f"0.00 €")
+            for row in range(globals.ui.tblSales.rowCount()):
+                Invoice.showDeleteButton(row-1)
+        except Exception as e:
+            print("error en selectInvoice ", e)
 
     @staticmethod
     def activeSales(self=None, row=None):
@@ -313,7 +446,7 @@ class Invoice():
                 if not data:
                     QtWidgets.QMessageBox.critical(None, "Error", "Product not found")
                     globals.ui.tblSales.blockSignals(False)
-                    globals.ui.tableSales.item(row, 1, "")
+                    globals.ui.tblSales.item(row, 1, "")
                     return
                 # expected data: (name, price)
                 name = data[0]
@@ -371,6 +504,7 @@ class Invoice():
                          globals.ui.tblSales.item(row, 4).text().strip(), globals.ui.tblSales.item(row, 5).text().strip()]
                 globals.linesales.append(record)
                 globals.ui.tblSales.setRowCount(last_row + 2)
+                Invoice.showDeleteButton(last_row + 1)
                 # Initialize new row (editable on cols 2 and 5)
                 for c in range(6):
                     it = globals.ui.tblSales.item(last_row + 1, c)
@@ -379,6 +513,8 @@ class Invoice():
                             it.setFlags(QtCore.Qt.ItemFlag.ItemIsSelectable | QtCore.Qt.ItemFlag.ItemIsEnabled | QtCore.Qt.ItemFlag.ItemIsEditable)
                         else:
                             it.setFlags(QtCore.Qt.ItemFlag.ItemIsSelectable | QtCore.Qt.ItemFlag.ItemIsEnabled)
+
+
 
         except Exception as e:
             print("Error en guardar factura", e)
@@ -410,6 +546,12 @@ class Invoice():
                 mbox.setStandardButtons(QtWidgets.QMessageBox.StandardButton.Ok)
                 if mbox.exec():
                     mbox.hide
+
+                globals.ui.tblSales.setRowCount(0)
+                Invoice.selectInvoiceById(globals.linesales[0][0])
+                print(globals.linesales[0][0])
+
+
             else:
                 mbox = QtWidgets.QMessageBox()
                 mbox.setWindowTitle("Warning")
@@ -418,6 +560,7 @@ class Invoice():
                 mbox.setStandardButtons(QtWidgets.QMessageBox.StandardButton.Ok)
                 if mbox.exec():
                     mbox.hide
+
 
             Invoice.loadInvoices(self)
 
@@ -433,6 +576,44 @@ class Invoice():
                 return id
         except Exception as e:
             print("Error en guardar factura", e)
+
+    @staticmethod
+    def showDeleteButton(row):
+        try:
+            item = globals.ui.tblSales.item(0, 0)
+
+            if item and item.text() == "":
+                btn_del = QtWidgets.QPushButton()
+                btn_del.setText("")
+                btn_del.setIcon(QIcon("img/basura.png"))
+                btn_del.setIconSize(QtCore.QSize(28, 28))
+                btn_del.setFixedSize(QtCore.QSize(32, 32))
+                btn_del.setStyleSheet("background-color: transparent; border: none")
+                btn_del.setProperty("row", row)
+                btn_del.clicked.connect(Invoice.deleteLine)
+
+                globals.ui.tblSales.setCellWidget(row, 6, btn_del)
+            else:
+                globals.ui.tblSales.setCellWidget(row, 6, QtWidgets.QPushButton())
+
+        except Exception as e:
+            print("Error en mostrar boton", e)
+
+
+    def deleteLine(self):
+        try:
+
+            btn = QtWidgets.QApplication.instance().sender()
+            row = btn.property("row")
+            lines = globals.ui.tblSales.rowCount()
+            if row == 0 and lines <= 0:
+                globals.ui.tblSales.setRowCount(0)
+                globals.ui.tblSales.setRowCount(1)
+                Invoice.showDeleteButton(0)
+            else:
+                globals.ui.tblSales.removeRow(row)
+        except Exception as e:
+            print("Error en eliminar linea", e)
 
     def printInvoice(self):
         try:

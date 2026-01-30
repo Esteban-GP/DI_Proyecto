@@ -67,7 +67,7 @@ class Main(QtWidgets.QMainWindow):
         globals.ui.txtMobilcli.editingFinished.connect(lambda: Customers.checkMobil(globals.ui.txtMobilcli.text()))
 
         globals.ui.txtPrice.editingFinished.connect(lambda: Products.comaPunto(globals.ui.txtPrice.text()))
-        globals.ui.txtNameProd.editingFinished.connect(lambda: Products.capitalizar(globals.ui.txtNameProd.text(), globals.ui.textNameProd))
+        globals.ui.txtNameProd.editingFinished.connect(lambda: Products.capitalizar(globals.ui.txtNameProd))
 
         # Functions of buttons
         globals.ui.btnFechaltacli.clicked.connect(Events.openCalendar)
@@ -97,6 +97,7 @@ class Main(QtWidgets.QMainWindow):
         globals.ui.tblFaclist.clicked.connect(Invoice.selectInvoice)
 
         globals.ui.tblSales.itemChanged.connect(Invoice.cellsChanged)
+        Invoice.showDeleteButton(0)
 
 
 

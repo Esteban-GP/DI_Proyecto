@@ -6,7 +6,6 @@ import time
 import zipfile
 from datetime import datetime
 
-
 import conexion
 import customers
 import globals
@@ -117,15 +116,16 @@ class Events:
         try:
             header = globals.ui.tblFaclist.horizontalHeader()
             for i in range(header.count()):
-                if i == 6:
-                    header.setSelectionResizeMode(i, QtWidgets.QHeaderView.ResizeMode.ResizeToContents)
-                else:
-                    header.setSectionResizeMode(i, QtWidgets.QHeaderView.ResizeMode.Stretch)
                 header_items = globals.ui.tblFaclist.horizontalHeaderItem(i)
                 # negrita cabecera
                 font = header_items.font()
                 font.setBold(True)
                 header_items.setFont(font)
+
+                globals.ui.tblFaclist.setColumnWidth(0, 60)
+                globals.ui.tblFaclist.setColumnWidth(1, 70)
+                globals.ui.tblFaclist.setColumnWidth(2, 90)
+                globals.ui.tblFaclist.setColumnWidth(3, 32)
         except Exception as e:
             print("error en resize tabla clients: ", e)
 
@@ -145,11 +145,10 @@ class Events:
         except Exception as e:
             print("error en resize tabla clients: ", e)
 
-
     def saveBackup(self):
         try:
             data = datetime.now().strftime("%Y_%m_%d_%H_%M_%S")
-            fileName = str(data)+'_backup.zip'
+            fileName = str(data) + '_backup.zip'
             directory, file = globals.dlgopen.getSaveFileName(None, 'Save Backup file', fileName, 'zip')
             if globals.dlgopen.accept and file:
                 fileZip = zipfile.ZipFile(file, "w")
@@ -189,18 +188,19 @@ class Events:
         except Exception as e:
             print("Error en restore backup", e)
 
-
     def exportXlsCustomers(self):
         try:
             data = datetime.now().strftime("%Y_%m_%d_%H_%M_%S")
-            fileName = str(data)+'_customers.csv'
+            fileName = str(data) + '_customers.csv'
             directory, file = globals.dlgopen.getSaveFileName(None, 'Save Customers file', fileName, 'csv')
             var = True
             if file:
                 records = conexion.Conexion.listCustomers(var)
-                with open(file, "w", newline= '', encoding= 'utf-8') as csvfile:
+                with open(file, "w", newline='', encoding='utf-8') as csvfile:
                     writer = csv.writer(csvfile)
-                    writer.writerow(["DNI_NIE", "Fecha alta", "surname", "Name", "Mail", "Mobile", "Address", "Province", "City", "Invoice Type", "Active"])
+                    writer.writerow(
+                        ["DNI_NIE", "Fecha alta", "surname", "Name", "Mail", "Mobile", "Address", "Province", "City",
+                         "Invoice Type", "Active"])
 
                     for record in records:
                         writer.writerow(record)

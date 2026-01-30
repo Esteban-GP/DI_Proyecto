@@ -16,6 +16,10 @@ class Products:
                 globals.ui.tblProdlist.setItem(index, 2, QtWidgets.QTableWidgetItem(str(record[2])))
                 globals.ui.tblProdlist.setItem(index, 3, QtWidgets.QTableWidgetItem(str(record[3])))
                 globals.ui.tblProdlist.setItem(index, 4, QtWidgets.QTableWidgetItem(str(record[4])))
+
+                if record[2] < 10:
+                    globals.ui.tblProdlist.setStyleSheet("background-color: red; border: none")
+
                 index += 1
 
         except Exception as e:
@@ -131,13 +135,15 @@ class Products:
         except Exception as error:
             print("error en modifCli ", error)
 
-    def capitalizar(texto, widget):
+    @staticmethod
+    def capitalizar(widget):
         try:
-            texto = texto.title()
-            widget.setText(texto)
+            text= widget.text()
+            widget.setText(text.capitalize())
         except Exception as error:
             print("error en capitalizar texto ", error)
 
+    @staticmethod
     def comaPunto(valor):
         valor = str(valor.replace(",", "."))
         globals.ui.txtPrice.setText(valor)
